@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow506322.haarMomentOp_isOrthogonalProjection",
+    "Mathoverflow506322.schur_weyl_haar_fixed_space",
+    "Mathoverflow506322.frame_potential_and_sharp_pairwise_threshold",
+    "Mathoverflow506322.sanov_free_group_and_catalan_locus",
+    "Mathoverflow506322.realOrthogonal_momentOp_gap_eq_one",
+    "Mathoverflow506322.orthogonal_brauer_pseudodesign",
+    "Mathoverflow506322.compactSymplectic_momentOp_gap_eq_one",
+    "Mathoverflow506322.symplectic_pseudodesign_and_frame_potentials",
+    "Mathoverflow506322.mathoverflow_506322"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

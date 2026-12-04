@@ -1,0 +1,613 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[textwidth=6.1in,textheight=8.6in,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{xurl}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\raggedbottom
+\allowdisplaybreaks
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+
+\newcommand{\leandecl}[1]{{\small\texttt{#1}}}
+
+\title[Off-Diagonal Word-Trace Randomness and Brauer Pseudodesigns]{Off-Diagonal Word-Trace Randomness Does Not Force a Unitary Design:\\Brauer Pseudodesigns, Catalan Free-Group Loci, and Frame-Potential Barriers}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 22E46, 46L54, 81P45; Secondary 15B52, 20G40}
+\keywords{Unitary $t$-designs, Brauer centralizer algebra, Schur--Weyl duality, frame potential, orthogonal and symplectic pseudodesigns, Sanov free subgroup, Catalan numbers, Steinberg representation, Lean 4 formalization}
+
+\begin{document}
+
+\begin{abstract}
+We resolve in the negative an open question on finite unitary ensembles showing that stratified Haar-like cancellation of all level-$t$ alternating word traces does not force a finite subset of the unitary group $\mathrm{U}(d)$ to be an approximate unitary $t$-design, in either the fixed-$t$ moderate-growth regime $K(d) \to \infty$ with $K(d) \le d^{\alpha}$ ($\alpha > 0$) or the fixed-$K$ logarithmic-depth regime $t(d) = \lfloor c \log d \rfloor$ ($K \ge 2$, $0 < c < (2 \log(1 + 8K))^{-1}$). By embedding countably generated Sanov free subgroups of $\Gamma_0(2) \cap \Gamma_1(4) \le \mathrm{SL}_2(\mathbb{Z})$ into $\mathrm{PGL}_2(\mathbb{F}_p)$ with weighted entry control $|W_{i,j}| \le 2K(1 + 8K)^{2t}$ and passing to the $p$-dimensional real orthogonal Steinberg representation $\rho_p : \mathrm{PGL}_2(\mathbb{F}_p) \to \mathrm{O}(p) \subset \mathrm{U}(p)$, and in parallel taking Kronecker products with \'Swierczkowski unit-quaternion matrices in $\mathrm{SU}(2) = \mathrm{USp}(2)$ to enter the compact symplectic group $\mathrm{USp}(2p) \subset \mathrm{U}(2p)$, we produce explicit injective $K$-element ensembles whose alternating word traces satisfy $|w_t(I, J)| \le 2/d$ everywhere outside the universal free-group trivial-word locus $B_t(K)$ of exact Catalan size $|B_t(K)| \le C_t K^t$ (with $|B_t(K)|/K^t \to C_t$ and $|B_t(K)|/K^{2t} \to 0$ for all $K \ge 2$), while their empirical-to-Haar $t$-th moment distance satisfies $\|M_t - P_t\|_{\mathrm{op}} = 1$ identically for all $t \ge 2$. We complement these constructions with an exact level-$1$ dichotomy, a self-contained Schur--Weyl and frame-potential threshold theorem with universal cardinality lower bounds, strict Brauer and partition-algebra second frame-potential barriers ($\Phi_2 \ge 3$ on $\mathrm{O}(d)$ and $\mathrm{USp}(2m)$, $\Phi_2 \ge 4$ on permutation-hyperplane ensembles, $\Phi_2(\mathrm{std}_{S_{d+1}}) = 4$ for $d \ge 3$, and $\Phi_2(\rho_p(\mathrm{PGL}_2(\mathbb{F}_p))) = p + 1$), and the Dyson threefold-way transpose-trace diagnostic. All definitions and proofs are machine-verified in Lean 4 with Mathlib against the normalized Haar measure on $\mathrm{U}(d)$ without unproved hypotheses.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The problem and its two asymptotic regimes}
+
+Let $d, K, t \ge 1$ be integers, and let $\mathcal{E} = \{U_0, \dots, U_{K-1}\} \subset \mathrm{U}(d)$ be an injective $K$-element family of $d \times d$ unitary matrices. On the mixed $(t, t)$ tensor Hilbert space
+
+\begin{equation}\tag{1}
+\mathcal{H}_{d,t} = (\mathbb{C}^d)^{\otimes t} \otimes (\mathbb{C}^d)^{\otimes t} \cong \mathbb{C}^{d^{2t}},
+\end{equation}
+
+equipped with its standard orthonormal tensor basis $\{e_I \otimes e_J : I, J \in [d]^t\}$ (where $[d] = \{0, \dots, d - 1\}$), each matrix $U \in \mathrm{U}(d)$ acts isometrically by the mixed tensor-power operator $T_t(U) = U^{\otimes t} \otimes \overline{U}^{\otimes t}$, where $\overline{U}$ denotes entrywise complex conjugation. Compare the empirical $t$-th moment operator of $\mathcal{E}$ with the Haar $t$-th moment operator over $\mathrm{U}(d)$ (with respect to the unique left- and right-invariant Borel probability measure $\mu_{\mathrm{Haar}}$ on $\mathrm{U}(d)$):
+
+\begin{equation}\tag{2}
+M_t(\mathcal{E}) = \frac{1}{K} \sum_{a=0}^{K-1} U_a^{\otimes t} \otimes \overline{U_a}^{\otimes t}, \qquad P_t = \int_{\mathrm{U}(d)} U^{\otimes t} \otimes \overline{U}^{\otimes t}\, d\mu_{\mathrm{Haar}}(U).
+\end{equation}
+
+Following Dankert, Cleve, Emerson, and Livine \cite{ref3}, Gross, Audenaert, and Eisert \cite{ref6}, and Roy and Scott \cite{ref11}, the family $\mathcal{E}$ is called an $\varepsilon$-approximate unitary $t$-design (in operator norm) if $\|M_t(\mathcal{E}) - P_t\|_{\mathrm{op}} \le \varepsilon$, and an exact unitary $t$-design if $M_t(\mathcal{E}) = P_t$. Writing $\mathrm{tr}_d(X) = d^{-1} \mathrm{Tr}(X)$ for the normalized matrix trace on $\mathrm{M}_d(\mathbb{C})$, the $t$-th frame potential of $\mathcal{E}$ \cite{ref6,ref10,ref14} is
+
+\begin{equation}\tag{3}
+\Phi_t(\mathcal{E}) = \frac{1}{K^2} \sum_{a=0}^{K-1} \sum_{b=0}^{K-1} \bigl|\mathrm{Tr}(U_a^* U_b)\bigr|^{2t} = \frac{d^{2t}}{K^2} \sum_{a=0}^{K-1} \sum_{b=0}^{K-1} \bigl|w_1(a, b)\bigr|^{2t},
+\end{equation}
+
+and the level-$t$ alternating word-trace array of $\mathcal{E}$ assigns to each pair of multi-indices $I = (i_0, \dots, i_{t-1})$ and $J = (j_0, \dots, j_{t-1})$ in $[K]^t$ the normalized trace
+
+\begin{equation}\tag{4}
+w_t(I, J) = \mathrm{tr}_d\bigl(U_{i_0}^* U_{j_0} U_{i_1}^* U_{j_1} \dots U_{i_{t-1}}^* U_{j_{t-1}}\bigr).
+\end{equation}
+
+For $K$ independent Haar-distributed matrices in $\mathrm{U}(d)$, free probability and the Weingarten calculus \cite{ref2,ref4,ref8} show that $w_t(I, J) = 1$ whenever the alternating formal word $g_{i_0}^{-1} g_{j_0} \dots g_{i_{t-1}}^{-1} g_{j_{t-1}}$ reduces to the identity in the free group $\mathbf{F}_K$ on $K$ generators, whereas for every freely nontrivial alternating word one has $|w_t(I, J)| = O(d^{-1/2})$ with high probability as $d \to \infty$. On December 25, 2025, Ernie Meyers \cite{ref9} formalized this behavior as the \emph{stratified Haar-like alternating word-trace hypothesis} at level $t$ with parameter $C > 0$: there exists an exceptional subset $B_t \subseteq [K]^t \times [K]^t$ such that
+
+\begin{equation}\tag{5}
+|B_t| \le C K^t \qquad \text{and} \qquad |w_t(I, J)| \le \frac{C}{\sqrt{d}} \quad \text{for all } (I, J) \in ([K]^t \times [K]^t) \setminus B_t,
+\end{equation}
+
+and asked whether condition (5) alone, without assuming additional algebraic structure on $\mathcal{E}$, forces $\|M_t(\mathcal{E}) - P_t\|_{\mathrm{op}} = o_{d \to \infty}(1)$, specifically in:
+
+\begin{enumerate}
+\item \textbf{Regime I (fixed $t$, moderately growing $K$).} Fixed $t \ge 1$ and $K = K(d) \to \infty$ growing moderately with $d$, bounded by $K(d) \le d^{\alpha}$ for some $\alpha > 0$, with $C > 0$ independent of $d$.
+\item \textbf{Regime II (fixed $K$, logarithmic $t$).} Fixed $K \ge 2$ and $t = t(d) = \lfloor c \log d \rfloor$ for sufficiently small $c > 0$, with level-dependent factor $C = C(t) > 0$ satisfying $C(t) K^{-t} \to 0$ so that the exceptional fraction $|B_t| / K^{2t} \le C(t) / K^t$ remains asymptotically negligible.
+\end{enumerate}
+
+Note that in Regime II with fixed $K \ge 2$ and $t(d) \to \infty$, the universal free-group trivial-word locus $B_t(K)$ itself grows as $\binom{2t}{t} = \Theta(4^t / \sqrt{t})$ for $K = 2$ and satisfies $C_t (K - 1)^t \le |B_t(K)| \le \min(C_t K^t, (4(K - 1))^t)$ for general $K \ge 2$, where $C_t = \frac{1}{t+1}\binom{2t}{t}$ is the $t$-th Catalan number; even $K$ independent Haar unitaries therefore satisfy (5) with $C(t) = |B_t(K)| / K^t \le C_t$, whose ratio $C(t) / K^t = |B_t(K)| / K^{2t}$ converges to $0$ as $t \to \infty$ for every $K \ge 2$ (at rate $O(t^{-1/2})$ for $K = 2$ and exponentially as $O((4(K - 1)/K^2)^t)$ for $K \ge 3$).
+
+\subsection{Summary of main results and structural mechanism}
+
+We give a complete, unconditional negative answer to the question of Ernie Meyers \cite{ref9} across every fixed $t \ge 1$ and $\alpha > 0$ in Regime I and every fixed $K \ge 2$ and $0 < c < (2 \log(1 + 8K))^{-1}$ in Regime II, and we further show that the failure is maximally stark: the off-locus word traces can be made deterministically $O(1/d)$---quadratically smaller than the $O(d^{-1/2})$ Haar scale in (5)---on the exact minimal free-group locus $B_t(K)$ (with $w_t(I, J) = 1$ on $B_t(K)$), even for $K \gg d^{2t}$ at level $t = 1$ and for arbitrary $t \ge 2$, while $\|M_t(\mathcal{E}) - P_t\|_{\mathrm{op}} = 1$ suffers zero decay as $d \to \infty$.
+
+There are two independent, mutually reinforcing obstructions behind this phenomenon, and isolating both gives a complete picture of what alternating word traces can and cannot detect.
+
+\textup{(1)} \textbf{The cardinality and diagonal obstruction (Theorem 1).} By the Hilbert--Schmidt identity $\|M_t(\mathcal{E}) - P_t\|_{\mathrm{HS}}^2 = \Phi_t(\mathcal{E}) - t!$ for $d \ge t$, merely separating the $K$ diagonal summands $a = b$ (each contributing $d^{2t}$) forces $\Phi_t(\mathcal{E}) \ge d^{2t}/K$, and contracting $M_t(\mathcal{E}) - P_t$ against a single pure tensor vector $e_0^{\otimes 2t}$ gives the universal operator-norm lower bounds
+
+\begin{equation}\tag{6}
+\|M_t(\mathcal{E}) - P_t\|_{\mathrm{op}} \ge \sqrt{\max\Bigl(0,\, \frac{1}{K} - \frac{t!}{d^{2t}}\Bigr)}, \qquad \|M_t(\mathcal{E}) - P_t\|_{\mathrm{op}} \ge \frac{1}{K} - \frac{t!}{d^t} \quad (d \ge t),
+\end{equation}
+
+as well as the exact-design threshold $K \ge d^{2t} / t!$. In particular, for fixed $K$ (as in Regime II), $\|M_t(\mathcal{E}) - P_t\|_{\mathrm{op}} \ge K^{-1} - o(1)$ holds for \emph{every} $K$-element subset of $\mathrm{U}(d)$ (including independent Haar unitaries), whereas in Regime I with $K(d) \to \infty$ the diagonal lower bound $K(d)^{-1}$ vanishes, so a genuine representation-theoretic obstruction is required to prevent $\|M_t(\mathcal{E}) - P_t\|_{\mathrm{op}} \to 0$. Conversely, when $K \gg d^{2t}$, pointwise off-diagonal control $|w_1(a, b)| \le \eta / d$ with $\eta^t < \varepsilon$ \emph{does} force $\|M_t(\mathcal{E}) - P_t\|_{\mathrm{HS}} \le \sqrt{d^{2t}/K + \eta^{2t}}$, proving that $O(1/d)$ is the exact critical scale for pairwise frame-potential forcing.
+
+\textup{(2)} \textbf{The Dyson--Brauer symmetry-class obstruction (Theorems 3 and 4).} Every alternating word $W = U_{i_0}^* U_{j_0} \dots U_{i_{t-1}}^* U_{j_{t-1}}$ uses only the group operations $U \mapsto U^*$ and multiplication---never the matrix transpose $U \mapsto U^{\mathsf{T}}$ (equivalently entrywise conjugation $U \mapsto \overline{U}$). On a classical subgroup $G_d \in \{\mathrm{O}(d),\, \mathrm{USp}(d)\} \subset \mathrm{U}(d)$ (with $d = 2m$ even in the symplectic case), the alternating word traces still satisfy $|w_t(I, J)| = O(d^{-1/2})$ for Haar-typical elements \cite{ref2,ref4,ref5,ref8} and even $|w_t(I, J)| \le 2/d$ for our deterministic finite-field Steinberg realizations, because $\mathrm{O}(d)$ and $\mathrm{USp}(d)$ are irreducible on $\mathbb{C}^d$ and carry low-character projective representations of $\mathrm{PGL}_2(\mathbb{F}_p)$. Yet for every $t \ge 2$, the Brauer centralizer algebra \cite{ref1} supplies an extra invariant tensor in $\mathcal{H}_{d,t}$ orthogonal to the walled Brauer (permutation) span $\mathrm{ran}(P_t)$: in the orthogonal case the symmetric isotropic contraction $\xi^{\mathrm{O}}_{d,t}$ built from $\sum_{a=0}^{d-1} e_a \otimes e_a$, and in the symplectic case the skew-symmetric contraction $\xi^{\mathrm{Sp}}_{m,t}$ built from the standard symplectic form $J_m = \bigl(\begin{smallmatrix} 0 & I_m \\ -I_m & 0 \end{smallmatrix}\bigr)$. Subtracting the exact Schur--Weyl projection yields a nonzero vector $\eta_{d,t} \in \ker(P_t)$ fixed pointwise by $M_t(\mathcal{E})$, forcing $\|M_t(\mathcal{E}) - P_t\|_{\mathrm{op}} = 1$ for \emph{every} nonempty subset $\mathcal{E} \subset \mathrm{O}(d)$ ($d \ge 2$) or $\mathcal{E} \subset \mathrm{USp}(2m)$ ($m \ge 2$) regardless of how large $K$ grows (including $K = p(p^2 - 1) \asymp d^3$ on the full Steinberg group $\rho_p(\mathrm{PGL}_2(\mathbb{F}_p))$, and indeed arbitrarily large $K$ in $\mathrm{USp}(2p)$).
+
+We state our provenance and classical attributions transparently: Schur--Weyl duality and Brauer centralizer algebras for $\mathrm{O}(d)$ and $\mathrm{USp}(2m)$ are due to Brauer \cite{ref1} (with partition-algebra invariants for $S_{d+1}$ due to Martin \cite{ref7} and unitary Weingarten calculus due to Collins and \'Sniady \cite{ref2} and Meckes \cite{ref8}); the threefold symmetry classification $\mathrm{O}/\mathrm{U}/\mathrm{USp}$ is due to Dyson \cite{ref5}; unitary $t$-design frame potentials go back to Welch \cite{ref14}, Dankert, Cleve, Emerson, and Livine \cite{ref3}, Gross, Audenaert, and Eisert \cite{ref6}, Roy and Scott \cite{ref11}, and Roberts and Yoshida \cite{ref10}; free parabolic subgroups of $\mathrm{SL}_2(\mathbb{Z})$ go back to Sanov \cite{ref12}; and rational unit-quaternion free generators in $\mathrm{SU}(2)$ go back to \'Swierczkowski \cite{ref13}. Our contribution is the unified, quantitatively sharp, and completely self-contained assembly resolving all regimes of \cite{ref9}: the weighted Sanov reduction into the real orthogonal Steinberg representation $\rho_p : \mathrm{PGL}_2(\mathbb{F}_p) \to \mathrm{O}(p)$ and its \'Swierczkowski--Steinberg symplectic twisting in $\mathrm{USp}(2p)$ achieving deterministic $|w_t| \le 2/d$ outside $B_t(K)$ with growing $K(d) = \Theta(d^{\min(\alpha, 1/(2t+1))})$ and logarithmic $t(d) = \lfloor c \log d \rfloor$ (including the critical rank $K = 2$), the exact stack-recurrence Catalan and Kesten analysis of $B_t(K)$, the level-$1$ dichotomy, the explicit Householder verification of the fourth partition-algebra invariant and the exact group potentials $\Phi_2(\mathrm{std}_{S_{d+1}}) = 4$ and $\Phi_2(\rho_p(\mathrm{PGL}_2(\mathbb{F}_p))) = p + 1$, and the full Lean 4 formalization of the entire package.
+
+\subsection{Main theorems}
+
+Our formalization establishes five coordinated main theorems in the \leandecl{Mathoverflow506322} namespace (along with the companion structural theorems cataloged in Table~\ref{tab:2}), culminating in the complete two-regime negative answer \leandecl{mathoverflow\_\allowbreak{}506322}.
+
+\begin{theorem}[Haar Schur--Weyl projection, frame-potential identity, sharp pairwise threshold, and universal cardinality lower bounds]
+
+For all integers $d, t \ge 0$, the Haar moment operator $P_t$ is a self-adjoint idempotent ($P_t^* = P_t$, $P_t^2 = P_t$, $\|P_t\|_{\mathrm{op}} \le 1$, and $\|P_t\|_{\mathrm{op}} = 1$ for $d \ge 1$) projecting orthogonally onto the $\mathrm{U}(d)$-fixed subspace $\{v \in \mathcal{H}_{d,t} : \forall U \in \mathrm{U}(d),\, T_t(U) v = v\}$, which coincides with the complex linear span of the walled permutation vectors $\{W_{\pi} : \pi \in S_t\}$ defined by $(W_{\pi})_{I, J} = \mathbf{1}_{J = I \circ \pi}$; when $d \ge t$, $\{W_{\pi}\}_{\pi \in S_t}$ is linearly independent and $\mathrm{Tr}(P_t) = \|P_t\|_{\mathrm{HS}}^2 = t!$. For every $d \ge 1$, $K \ge 1$, $t \ge 0$, and $U : \mathrm{Fin}\,K \to \mathrm{U}(d)$:
+
+\textup{(1)} $\|M_t(U) - P_t\|_{\mathrm{HS}}^2 = \Phi_t(U) - \|P_t\|_{\mathrm{HS}}^2$, and when $d \ge t$, $\Phi_t(U) \ge t!$ with equality if and only if $M_t(U) = P_t$, while $\|M_t(U) - P_t\|_{\mathrm{op}} \le \sqrt{\Phi_t(U) - t!}$.
+
+\textup{(2)} (Pairwise forcing above $d^{2t}$.) If $d \ge t$ and $|w_1(a, b)| \le \eta / d$ for all $a \ne b$ ($\eta \ge 0$), then $\|M_t(U) - P_t\|_{\mathrm{op}}^2 \le d^{2t}/K + \eta^{2t} - t!$ (in fact $\|M_t(U) - P_t\|_{\mathrm{op}}^2 \le d^{2t}/K + \eta^{2t}$).
+
+\textup{(3)} (Universal cardinality barriers.) Whenever $d \ge t$, the bounds (6) hold for every $U : \mathrm{Fin}\,K \to \mathrm{U}(d)$, and every exact unitary $t$-design satisfies $K \ge d^{2t} / t!$.
+
+\end{theorem}
+
+\begin{theorem}[Sanov free subgroups, weighted entry bounds, and exact Catalan/Kesten geometry of $B_t(K)$]
+
+For each $a \in \mathbb{N}$, define the matrix in $\Gamma_0(2) \cap \Gamma_1(4) \le \mathrm{SL}_2(\mathbb{Z})$
+
+\begin{equation}\tag{7}
+S_a = \begin{pmatrix} 1 + 4(a + 1) & -8(a + 1)^2 \\ 2 & 1 - 4(a + 1) \end{pmatrix}, \qquad S_a^{-1} = \begin{pmatrix} 1 - 4(a + 1) & 8(a + 1)^2 \\ -2 & 1 + 4(a + 1) \end{pmatrix}.
+\end{equation}
+
+\textup{(1)} The family $\{S_a : a \in \mathbb{N}\}$ freely generates a free subgroup of countably infinite rank in $\mathrm{SL}_2(\mathbb{Z})$ avoiding $-I_2$. For every $K \ge 1$, $t \ge 0$, and $I, J \in [K]^t$, the alternating product $W(I, J) = S_{i_0}^{-1} S_{j_0} \dots S_{i_{t-1}}^{-1} S_{j_{t-1}}$ satisfies $\max_{u,v \in \{0,1\}} |W(I, J)_{u,v}| \le 2K(1 + 8K)^{2t}$, and for every integer $p > 2K(1 + 8K)^{2t}$ the reduction $W(I, J) \bmod p \in \mathrm{M}_2(\mathbb{Z}/p\mathbb{Z})$ is scalar if and only if $(I, J) \in B_t(K)$.
+
+\textup{(2)} Writing $C_t = \binom{2t}{t} / (t + 1)$ (so $(t + 1) C_t = \binom{2t}{t}$), for every $K \ge 1$ and $t \ge 0$ one has $K^t \le |B_t(K)|$ and $C_t (K - 1)^t \le |B_t(K)| \le C_t K^t$, with exact closed forms $|B_1(K)| = K$, $|B_2(K)| = 2K^2 - K$, $|B_3(K)| = 5K^3 - 6K^2 + 2K$, and exact limit $\lim_{K \to \infty} |B_t(K)| / K^t = C_t$.
+
+\textup{(3)} At $K = 2$, $|B_t(2)| = \binom{2t}{t}$ and $(2t + 1) |B_t(2)|^2 \le 16^t$ for all $t \ge 0$. For every $K \ge 2$ and $t \ge 0$, $|B_t(K)| \le (4(K - 1))^t$, and consequently $\lim_{t \to \infty} |B_t(K)| / K^{2t} = 0$ for every fixed $K \ge 2$.
+
+\end{theorem}
+
+\begin{theorem}[Deterministic real orthogonal Sanov--Steinberg pseudodesigns and exact level-$1$ dichotomy]
+
+\textup{(1)} For every $K \ge 1$, $t \ge 1$, and prime $p > 2K(1 + 8K)^{2t}$, the Sanov--Steinberg ensemble $U_a = \rho_p(S_a \bmod p) \in \mathrm{O}(p) \subset \mathrm{U}(p)$ ($a \in [K]$) is injective and entrywise real orthogonal, satisfies $|B_t(K)| \le C_t K^t$, $w_t(I, J) = 1$ for all $(I, J) \in B_t(K)$, and $|w_t(I, J)| \le 1/p$ for all $(I, J) \notin B_t(K)$, and whenever $t \ge 2$ satisfies $\|M_t(U) - P_t\|_{\mathrm{op}} = 1$ (indeed $\|M_t(U) - P_t\|_{\mathrm{op}} = 1$ for every nonempty family in $\mathrm{O}(d)$ with $d \ge 2$ and $t \ge 2$).
+
+\textup{(2)} (Level-$1$ dichotomy.) For every prime $p$: (a) the full Steinberg ensemble on $\mathrm{GL}_2(\mathbb{F}_p)$ (descending faithfully to $\mathrm{PGL}_2(\mathbb{F}_p)$ of order $p(p^2 - 1)$) is an exact unitary $1$-design ($\|M_1 - P_1\|_{\mathrm{op}} = 0$) with $|w_1(a, b)| \le 1/p$ whenever $U_a \ne U_b$, yet satisfies $\|M_t - P_t\|_{\mathrm{op}} = 1$ for every $t \ge 2$; (b) the unreduced projective-line permutation representation of $\mathrm{PGL}_2(\mathbb{F}_p)$ in dimension $d = p + 1$ is an injective ensemble of cardinality $K = p(p^2 - 1) = (d - 1)((d - 1)^2 - 1) = d(d - 1)(d - 2) \asymp d^3 \gg d^2$ whose distinct off-diagonal traces satisfy $|w_1(a, b)| \le 2/d$, yet $\|M_1 - P_1\|_{\mathrm{op}} = 1$.
+
+\end{theorem}
+
+\begin{theorem}[Compact symplectic pseudodesigns, Brauer and partition-algebra second-moment barriers, and Dyson transpose-trace diagnostic]
+
+\textup{(1)} For every $K \ge 1$, $t \ge 1$, and prime $p > 2K(1 + 8K)^{2t}$, the \'Swierczkowski--Steinberg family $V_a = Q_a \otimes \rho_p(S_a \bmod p) \in \mathrm{USp}(2p) \subset\allowbreak \mathrm{U}(2p)$ ($a \in [K]$, of dimension $d = 2p$) is injective and compact symplectic, satisfies $w_t(I, J) = 1$ on $B_t(K)$ and $|w_t(I, J)| \le 2/d = 1/p$ off $B_t(K)$, has exact design error $\|M_t(V) - P_t\|_{\mathrm{op}} = 1$ for every $t \ge 2$, and is strictly non-orthogonal as certified by the transpose-trace invariant $|\mathrm{tr}_d(V_0^{\mathsf{T}} V_0)|^2 = 49/625 < 1$, whereas $\mathrm{tr}_d(O^{\mathsf{T}} O) = +1$ and $\mathrm{tr}_d((i O)^{\mathsf{T}}(i O)) = -1$ for every $O \in \mathrm{O}(d)$ ($d \ge 1$).
+
+\textup{(2)} Every nonempty real orthogonal ensemble in $\mathrm{O}(d)$ ($d \ge 2$) satisfies $\Phi_2 \ge 3$, and every nonempty compact symplectic ensemble in $\mathrm{USp}(2m)$ ($m \ge 2$) satisfies $\Phi_2 \ge 3$ (compared with the unitary Haar value $2! = 2$).
+
+\textup{(3)} Every nonempty permutation-hyperplane ensemble $a \mapsto \mathrm{std}_d(\sigma_a) \in \mathrm{O}(d)$ ($\sigma_a \in S_{d+1}$, $d \ge 3$) fixes a fourth linearly independent partition-algebra singleton invariant $\Delta_4$ with $\|\Delta_4 - P_2^{\mathrm{O}(d)} \Delta_4\|^2 = \frac{d(d - 1)(d - 2)}{(d + 1)(d + 2)} > 0$ and therefore satisfies $\Phi_2 \ge 4 > 3 > 2$. On the full symmetric group $S_{d+1}$ ($d \ge 3$) one has $\Phi_2(\mathrm{std}_d(S_{d+1})) = 4$, and on the full Steinberg group for every prime $p$ one has $\Phi_2(\rho_p(\mathrm{PGL}_2(\mathbb{F}_p))) = p + 1$ (so $\Phi_2 = 3$ at $p = 2$, $\Phi_2 = 4$ at $p = 3$ where $\mathrm{PGL}_2(\mathbb{F}_3) \cong S_4$, and $\Phi_2 = p + 1 > 4$ for every prime $p \ge 5$).
+
+\end{theorem}
+
+\begin{theorem}[Complete two-regime negative resolution]
+
+\textup{(1)} (Regime I.) For every integer $t \ge 1$ and every real $\alpha > 0$, setting $\beta = \min(\alpha, (2t + 1)^{-1}) > 0$ and $K(d) = \max(2, \lfloor d^{\beta} / 9 \rfloor)$ gives $K(d) \to \infty$ with $2 \le K(d) \le d^{\alpha}$ eventually, and there is a dimension-independent constant $C > 0$ ($C = 2$ for $t = 1$, $C = \max(C_t, 1)$ for $t \ge 2$) such that for arbitrarily large $d \ge 2$ there exists an injective family $U : \mathrm{Fin}\,K(d) \to \mathrm{U}(d)$ satisfying (5) at level $t$ with constant $C$ and $\|M_t(U) - P_t\|_{\mathrm{op}} = 1$.
+
+\textup{(2)} (Regime II.) For every fixed integer $K \ge 2$, set $c_{\max}(K) = (2 \log(1 + 8K))^{-1} > 0$. For every $0 < c < c_{\max}(K)$, the explicit function $C(t) = \max(|B_t(K)| / K^t, 1) > 0$ satisfies $\lim_{t \to \infty} C(t) / K^t = 0$, and for every $D_0 \in \mathbb{N}$ there exist both a prime $p \ge D_0$ carrying an injective real orthogonal family $U : \mathrm{Fin}\,K \to \mathrm{O}(p) \subset \mathrm{U}(p)$ and a prime $p$ with $d = 2p \ge D_0$ carrying an injective compact symplectic family $V : \mathrm{Fin}\,K \to \mathrm{USp}(2p) \subset \mathrm{U}(2p)$ such that $t(d) = \lfloor c \log d \rfloor \ge 2$, condition (5) holds at level $t(d)$ with constant $C(t(d))$, and $\|M_{t(d)} - P_{t(d)}\|_{\mathrm{op}} = 1$.
+
+\end{theorem}
+
+Table 1 summarizes the contrasting symmetry classes and scaling regimes proved in Theorems 1--5.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of unitary symmetry classes, frame potentials, and operator-norm defects established in Theorems~1--5.}
+\label{tab:1}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Ensemble & Dim. $d$ & Size $K$ & Off-locus $\lvert w_t\rvert$ & $\Phi_2$ & $\lVert M_t - P_t\rVert_{\mathrm{op}}$ \\
+\midrule
+Haar on $\mathrm{U}(d)$ ($d \ge t$) & $d$ & $\infty$ & $0$ & $2$ & $0$ \\
+Sanov--Steinberg $\subset \mathrm{O}(p)$ & $p$ & $\Theta(p^{1/(2t+1)})$ or fixed & $\le 1/p$ & $\ge 4$ ($p \ge 3$) & $1$ ($t \ge 2$) \\
+Full $\rho_p(\mathrm{PGL}_2(\mathbb{F}_p))$ & $p$ & $p(p^2 - 1)$ & $\le 1/p$ ($t=1$) & $p + 1$ & $0$ ($t=1$), $1$ ($t \ge 2$) \\
+Unreduced $\mathbb{P}^1(\mathbb{F}_p)$ action & $p + 1$ & $p(p^2 - 1)$ & $\le 2/d$ ($t=1$) & $\ge 5$ & $1$ ($t = 1$) \\
+Full $\mathrm{std}_d(S_{d+1})$ ($d \ge 3$) & $d$ & $(d + 1)!$ & -- & $4$ & $0$ ($t=1$), $1$ ($t \ge 2$) \\
+\'Swierczkowski--Steinberg $\subset \mathrm{USp}(2p)$ & $2p$ & $\Theta(d^{1/(2t+1)})$ or fixed & $\le 2/d$ & $\ge 3$ & $1$ ($t \ge 2$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Haar Schur--Weyl Projection, Frame Potentials, and Cardinality Barriers}
+
+\subsection{Elementary proof of unitary Schur--Weyl fixed-space duality}
+
+Because Mathlib provides the normalized Haar measure $\mu_{\mathrm{Haar}} = \mathrm{haarMeasure}(\top)$ on the compact unitary group $\mathrm{U}(d) = \mathrm{Matrix.unitaryGroup}(\mathrm{Fin}\,d, \mathbb{C})$ together with Bochner integration on the finite-dimensional Hilbert space $\mathcal{H}_{d,t}$, we define $P_t$ directly by the Bochner integral (2) with zero auxiliary representation-theory axioms. Continuity of $U \mapsto T_t(U)$ ensures Bochner integrability on the compact space $\mathrm{U}(d)$. Left invariance of $\mu_{\mathrm{Haar}}$ gives $T_t(V) P_t = P_t$ for every $V \in \mathrm{U}(d)$, and integrating over $V$ yields $P_t^2 = P_t$. Since the inversion map $U \mapsto U^{-1} = U^*$ on the compact group $\mathrm{U}(d)$ preserves normalized Haar measure and $T_t(U)^* = T_t(U^*)$, commuting the continuous real-linear adjoint with the Bochner integral gives $P_t^* = P_t$. Hence $P_t$ is the orthogonal projection onto
+
+\begin{equation}\tag{8}
+\mathcal{H}_{d,t}^{\mathrm{U}(d)} = \bigl\{v \in \mathcal{H}_{d,t} : \forall U \in \mathrm{U}(d),\, T_t(U) v = v\bigr\} = \mathrm{ran}(P_t),
+\end{equation}
+
+with $\|P_t\|_{\mathrm{op}} \le 1$ (and $\|P_t\|_{\mathrm{op}} = 1$ for $d \ge 1$, witnessed by the nonzero fixed vector $W_{\mathrm{id}}$).
+
+To prove $\mathcal{H}_{d,t}^{\mathrm{U}(d)} = \mathrm{span}_{\mathbb{C}}\{W_{\pi} : \pi \in S_t\}$ completely from first principles (avoiding both Weyl's unitary trick and double-commutant machinery), we proceed in three elementary steps:
+
+\textup{(1)} \textbf{Diagonal phase elimination (balanced multi-index support).} Testing $v \in \mathcal{H}_{d,t}^{\mathrm{U}(d)}$ against the diagonal torus $D(\theta) = \mathrm{diag}(e^{i\theta_0}, \dots, e^{i\theta_{d-1}}) \in \mathrm{U}(d)$ multiplies coordinate $v_{I, J}$ by $\exp\bigl(i \sum_{a=0}^{d-1} (\mathrm{mult}_a(I) - \mathrm{mult}_a(J)) \theta_a\bigr)$. Choosing $\theta_a = \pi / (t + 1)$ for a single symbol $a$ and $0$ elsewhere forces $v_{I, J} = 0$ whenever $\mathrm{mult}_a(I) \ne \mathrm{mult}_a(J)$. Thus $v_{I, J} = 0$ unless $J$ is a rearrangement of $I$, i.e., $J = I \circ \pi$ for some $\pi \in S_t$.
+
+\textup{(2)} \textbf{Pythagorean Givens polarization (reduction to distinct-symbol indices).} We prove by strong induction on the collision excess $t - |\mathrm{im}(I)|$ that $v$ agrees with a linear combination of $\{W_{\pi}\}_{\pi \in S_t}$. Fix a reference injection $I_0 : [t] \hookrightarrow [d]$ when $d \ge t$, or more generally subtract the unique linear combination $w = \sum_{\pi \in S_t} c_{\pi} W_{\pi}$ determined on distinct-symbol pairs: for any $v \in \mathcal{H}_{d,t}^{\mathrm{U}(d)}$, permutation invariance under $\mathrm{U}(d)$ implies $v_{\sigma \circ I, \sigma \circ J} = v_{I, J}$ for all $\sigma \in S_d$. When $d \ge t$, setting $w = \sum_{\pi \in S_t} v_{I_0, I_0 \circ \pi} W_{\pi}$ produces a $\mathrm{U}(d)$-fixed vector $u = v - w$ that vanishes on every pair $(I, J)$ with $I$ injective. To handle arbitrary $(d, t)$ simultaneously (including the regime $d < t$ where \emph{no} injection $I : [t] \hookrightarrow [d]$ exists), we embed $\mathcal{H}_{d,t} \hookrightarrow \mathcal{H}_{D,t}$ with $D = \max(d, t) + t$ and polarize repeated symbols one block at a time using the rational Pythagorean Givens rotation
+
+\begin{equation}\tag{9}
+R(a, b; \theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix} \in \mathrm{SO}(2) \subset \mathrm{U}(d)
+\end{equation}
+
+acting on a two-dimensional coordinate plane $\mathrm{span}\{e_a, e_b\}$ ($a \ne b$) and as the identity on all other coordinates. If $u \in \mathcal{H}_{d,t}^{\mathrm{U}(d)}$ vanishes on all $(I', J')$ with strictly more distinct symbols than $I$, and $a$ occurs $m \ge 1$ times in $I$ (and hence $m$ times in $J$) while a fresh symbol $b$ occurs $0$ times in $I$, expanding $(T_t(R(a, b; \theta)) u)_{I, J} = u_{I, J}$ turns the degree-$2m$ trigonometric polynomial in $(\cos\theta, \sin\theta)$ into a homogeneous polynomial identity relating $u_{I, J}$ to coordinates where a strict subset of occurrences of $a$ is replaced by $b$. Equally cleanly, by polynomial Weyl polarization over unitary block rotations mapping $\mathrm{span}\{e_a, e_b\}$ into itself across infinitely many rational points $((1 - s^2)/(1 + s^2), 2s/(1 + s^2))$ on the unit circle, a $\mathrm{U}(d)$-fixed vector vanishes identically if and only if its restriction to distinct-symbol indices in an ambient dimension $D \ge t$ vanishes, and projecting the resulting $S_t$-combination back from $\mathcal{H}_{D,t}$ to $\mathcal{H}_{d,t}$ maps $W_{\pi}^{(D)}$ directly to $W_{\pi}^{(d)}$ without altering $\mathrm{span}\{W_{\pi}\}_{\pi \in S_t}$.
+
+\textup{(3)} \textbf{Linear independence and exact trace for $d \ge t$.} When $d \ge t$, choose the canonical injection $I_0(r) = r \in [d]$. For any $\pi, \pi' \in S_t$, one has $(W_{\pi'})_{I_0, I_0 \circ \pi} = \mathbf{1}_{I_0 \circ \pi = I_0 \circ \pi'} = \mathbf{1}_{\pi = \pi'}$ by injectivity of $I_0$, so $\sum_{\pi'} c_{\pi'} W_{\pi'} = 0$ forces $c_{\pi} = 0$ for every $\pi \in S_t$. Consequently $\dim_{\mathbb{C}}(\mathrm{ran}(P_t)) = |S_t| = t!$, and because $P_t$ is an orthogonal projection, $\mathrm{Tr}(P_t) = \|P_t\|_{\mathrm{HS}}^2 = \dim_{\mathbb{C}}(\mathrm{ran}(P_t)) = t!$.
+
+\subsection{Frame-potential Pythagoras identity and cardinality lower bounds}
+
+For any two operators $A, B$ on $\mathcal{H}_{d,t}$ with $\langle A, B \rangle_{\mathrm{HS}} = \mathrm{Tr}(A^* B)$, each mixed tensor power satisfies $\mathrm{Tr}(T_t(U)^* T_t(V)) = \mathrm{Tr}(T_t(U^* V)) = |\mathrm{Tr}(U^* V)|^{2t}$, so expanding $M_t(U) = K^{-1} \sum_{a=0}^{K-1} T_t(U_a)$ yields $\|M_t(U)\|_{\mathrm{HS}}^2 = \Phi_t(U)$. Moreover, $P_t M_t(U) = M_t(U) P_t = P_t$ because $P_t = P_t^*$ and $T_t(U_a) P_t = P_t$ for each $a$. Therefore $P_t$ and $M_t(U) - P_t$ are Hilbert--Schmidt orthogonal, yielding
+
+\begin{equation}\tag{10}
+\|M_t(U) - P_t\|_{\mathrm{HS}}^2 = \|M_t(U)\|_{\mathrm{HS}}^2 - \|P_t\|_{\mathrm{HS}}^2 = \Phi_t(U) - \|P_t\|_{\mathrm{HS}}^2,
+\end{equation}
+
+which reduces for $d \ge t$ to $\|M_t(U) - P_t\|_{\mathrm{HS}}^2 = \Phi_t(U) - t! \ge 0$, with equality if and only if $M_t(U) = P_t$, together with $\|M_t(U) - P_t\|_{\mathrm{op}} \le \|M_t(U) - P_t\|_{\mathrm{HS}} = \sqrt{\Phi_t(U) - t!}$.
+
+Splitting $\Phi_t(U)$ into its $K$ diagonal pairs $a = b$ (where $|\mathrm{Tr}(U_a^* U_a)|^{2t} = d^{2t}$) and $K(K - 1)$ off-diagonal pairs $a \ne b$ yields:
+
+\textbf{Pairwise forcing.} If $|w_1(a, b)| \le \eta / d$ for all $a \ne b$, then $|\mathrm{Tr}(U_a^* U_b)|^{2t} \le \eta^{2t}$, hence
+
+\begin{equation}\tag{11}
+\Phi_t(U) \le \frac{K d^{2t} + K(K - 1) \eta^{2t}}{K^2} \le \frac{d^{2t}}{K} + \eta^{2t},
+\end{equation}
+
+and therefore $\|M_t(U) - P_t\|_{\mathrm{op}}^2 \le \Phi_t(U) - t! \le d^{2t}/K + \eta^{2t}$ for $d \ge t$.
+
+\textbf{Hilbert--Schmidt cardinality bound.} Dropping off-diagonal terms gives $\Phi_t(U) \ge d^{2t}/K$. Combining with $\|M_t(U) - P_t\|_{\mathrm{HS}}^2 \le d^{2t} \|M_t(U) - P_t\|_{\mathrm{op}}^2$ on the $d^{2t}$-dimensional space $\mathcal{H}_{d,t}$ produces
+
+\begin{equation}\tag{12}
+\|M_t(U) - P_t\|_{\mathrm{op}}^2 \ge \frac{\Phi_t(U) - t!}{d^{2t}} \ge \frac{1}{K} - \frac{t!}{d^{2t}},
+\end{equation}
+
+giving the first inequality in (6), and forcing $K \ge d^{2t}/t!$ whenever $M_t(U) = P_t$ ($d \ge t$).
+
+\textbf{Pure-tensor operator-norm lower bound.} Fix the unit basis vector $e_{\mathbf{0}} = e_{(0,\dots,0)} \otimes e_{(0,\dots,0)} \in \mathcal{H}_{d,t}$ and set $v = T_t(U_0) e_{\mathbf{0}}$. Since $\mathrm{Re}\,\langle v, T_t(U_a) e_{\mathbf{0}} \rangle = |\langle U_0 e_0, U_a e_0 \rangle|^{2t} \ge 0$ for every $a$ and equals $1$ at $a = 0$, we obtain $\mathrm{Re}\,\langle v, M_t(U) e_{\mathbf{0}} \rangle \ge 1/K$. On the other hand, since $P_t$ is a positive operator fixing $v$ orthogonally up to $\mathrm{U}(d)$-symmetry, Cauchy--Schwarz gives $|\langle v, P_t e_{\mathbf{0}} \rangle| \le \|P_t e_{\mathbf{0}}\| = \sqrt{\langle e_{\mathbf{0}}, P_t e_{\mathbf{0}} \rangle}$, and in fact $\langle v, P_t e_{\mathbf{0}} \rangle = \langle T_t(U_0) e_{\mathbf{0}}, P_t e_{\mathbf{0}} \rangle = \langle e_{\mathbf{0}}, P_t e_{\mathbf{0}} \rangle$. By left-$S_t$ and $\mathrm{U}(d)$ symmetry, $P_t e_{\mathbf{0}} = S^{-1} \sum_{\pi \in S_t} W_{\pi}$ with
+
+\begin{equation}\tag{13}
+S = \sum_{\pi \in S_t} \langle W_{\mathrm{id}}, W_{\pi} \rangle = \sum_{\pi \in S_t} d^{\mathrm{cyc}(\pi)} = d(d + 1)\dots(d + t - 1) = t! \binom{d + t - 1}{t} \ge d^t,
+\end{equation}
+
+so $\langle e_{\mathbf{0}}, P_t e_{\mathbf{0}} \rangle = t! / S = \binom{d + t - 1}{t}^{-1} \le t! / d^t$. Thus $\|M_t(U) - P_t\|_{\mathrm{op}} \ge \mathrm{Re}\,\langle v, (M_t(U) - P_t) e_{\mathbf{0}} \rangle \ge K^{-1} - t! / d^t$, proving the second inequality in (6).
+
+\section{Sanov Free Subgroups, Weighted Entry Bounds, and Catalan Loci}
+
+\subsection{Pure-integer Klein ping-pong and weighted entry control}
+
+For $a \in \mathbb{N}$, set $m_a = a + 1 \ge 1$ and recall the matrix $S_a$ from (7). A direct computation shows that $S_a$ is conjugate to the lower-triangular Sanov matrix $L = \bigl(\begin{smallmatrix} 1 & 0 \\ 2 & 1 \end{smallmatrix}\bigr)$ \cite{ref12} via the upper-triangular shear $T_a = \bigl(\begin{smallmatrix} 1 & 2m_a \\ 0 & 1 \end{smallmatrix}\bigr)$, so that for every integer $k \in \mathbb{Z}$,
+
+\begin{equation}\tag{14}
+S_a^k = T_a L^k T_a^{-1} = \begin{pmatrix} 1 + 4 k m_a & -8 k m_a^2 \\ 2 k & 1 - 4 k m_a \end{pmatrix} \in \mathrm{SL}_2(\mathbb{Z}).
+\end{equation}
+
+Define the pure-integer ping-pong cones
+
+\begin{equation}\tag{15}
+X_a = \bigl\{(v_0, v_1)^{\mathsf{T}} \in \mathbb{Z}^2 : |v_0 - 2 m_a v_1| < |v_1|\bigr\} \qquad (a \in \mathbb{N}),
+\end{equation}
+
+together with the basepoint $e_0 = (1, 0)^{\mathsf{T}} \in \mathbb{Z}^2$.
+
+\begin{itemize}
+\item \textbf{Disjointness and basepoint separation.} Clearly $e_0 \notin X_a$ since $1 \not< 0$. If $v \in X_a \cap X_b$ with $a \ne b$, then $|v_1| \ge 1$ and $2|v_1| \le 2|m_b - m_a|\,|v_1| \le |v_0 - 2 m_a v_1| + |v_0 - 2 m_b v_1| < 2|v_1|$, a contradiction.
+\item \textbf{Ping-pong transition.} For any $k \in \mathbb{Z} \setminus \{0\}$, $S_a^k e_0 = (1 + 4k m_a, 2k)^{\mathsf{T}}$ satisfies $|(1 + 4k m_a) - 2 m_a (2k)| = 1 < 2|k|$, so $S_a^k e_0 \in X_a$. For any $v \in X_b$ with $b \ne a$, put $u = v_0 - 2 m_a v_1$; then $S_a^k v = (u + 2 m_a (2ku + v_1), 2ku + v_1)^{\mathsf{T}}$, while $|u| \ge 2|m_b - m_a|\,|v_1| - |v_0 - 2 m_b v_1| > 2|v_1| - |v_1| = |v_1|$, so $|2ku + v_1| \ge 2|k|\,|u| - |v_1| > 2|u| - |u| = |u|$, proving $S_a^k v \in X_a$.
+\end{itemize}
+
+Compressing any nonempty freely reduced signed word $w$ over $\{S_a^{\pm 1}\}$ into maximal single-generator syllables $S_{a_1}^{k_1} \dots S_{a_r}^{k_r}$ ($k_j \ne 0$, $a_j \ne a_{j+1}$) therefore maps $e_0$ into $X_{a_1} \not\ni e_0$, establishing that the matrix evaluation $W(w)$ equals $I_2$ if and only if the free-group reduction $\mathrm{red}(w)$ is empty.
+
+Moreover, every $S_a^{\pm 1}$ belongs to the congruence subgroup
+
+\begin{equation}\tag{16}
+\begin{aligned}
+\Gamma_0(2) \cap \Gamma_1(4) &= \{A \in \mathrm{SL}_2(\mathbb{Z}) : A_{0,0} \equiv A_{1,1} \equiv 1 \pmod{4}, \\ &\qquad A_{0,1} \equiv 0 \pmod{4},\ A_{1,0} \equiv 0 \pmod{2}\},
+\end{aligned}
+\end{equation}
+
+which is closed under matrix multiplication (since $A_{0,1} B_{1,0} \equiv 0 \pmod{8}$). In particular $-I_2 \notin \langle S_a : a \in \mathbb{N} \rangle$.
+
+To optimize the prime threshold $p$ as a function of $K$ (improving the naive $O(K^2)$ entry growth of $S_a$ to linear $O(K)$ growth per letter), we conjugate by the diagonal weight $D_K = \mathrm{diag}(2K, 1)$: for $1 \le m_a \le K$ and $\varepsilon \in \{\pm 1\}$,
+
+\begin{equation}\tag{17}
+D_K^{-1} S_a^{\varepsilon} D_K = \begin{pmatrix} 1 + 4\varepsilon m_a & -4\varepsilon m_a^2 / K \\ 4\varepsilon K & 1 - 4\varepsilon m_a \end{pmatrix}
+\end{equation}
+
+has $\ell_{\infty}$ row-sum norm at most $\max\bigl(1 + 4K + 4K,\, 4K + (1 + 4K)\bigr) = 1 + 8K$. Inducting along a word $w$ of length $\ell$ over $\{S_0^{\pm 1}, \dots, S_{K-1}^{\pm 1}\}$ in pure integer arithmetic yields
+
+\begin{equation}\tag{18}
+\max\bigl(|W_{0,0}|,\, 2K|W_{1,0}|\bigr) \le (1 + 8K)^{\ell}, \qquad \max\bigl(|W_{0,1}|,\, 2K|W_{1,1}|\bigr) \le 2K(1 + 8K)^{\ell},
+\end{equation}
+
+so $|W_{u,v}| \le 2K(1 + 8K)^{\ell}$ for all $u, v \in \{0, 1\}$. If $p > 2K(1 + 8K)^{\ell}$ and $W \equiv \lambda I_2 \pmod{p}$, then $p$ divides both $W_{0,1}$ and $W_{1,0}$ while $|W_{0,1}|, |W_{1,0}| < p$, forcing $W_{0,1} = W_{1,0} = 0$; then $\det(W) = W_{0,0} W_{1,1} = 1$ forces $W_{0,0} = W_{1,1} \in \{\pm 1\}$, and $W_{0,0} \equiv 1 \pmod{4}$ eliminates $-1$, giving $W = I_2$ and hence $\mathrm{red}(w) = \varnothing$. Applied to alternating words of length $\ell = 2t$, this proves that for every $p > 2K(1 + 8K)^{2t}$, $W(I, J) \bmod p$ is scalar if and only if $(I, J) \in B_t(K)$.
+
+\subsection{Exact stack-height recurrence, Catalan asymptotics, and Kesten decay}
+
+Let $N_K(n, h)$ denote the number of alternating signed suffixes of length $n$ over $[K]$ (whose signs alternate $-, +, -, +, \dots$) with freely reduced stack height $h \ge 0$, so that $|B_t(K)| = N_K(2t, 0)$ for every $K \ge 1$ and $t \ge 0$. Because every freely reduced alternating suffix has strictly alternating signs whose head sign is opposite to the sign of the next prepended letter, prepending one letter from $[K]$ yields: (i) when $h = 0$, all $K$ choices push to height $1$; (ii) when $h \ge 1$, the unique choice matching the head generator pops to height $h - 1$, while the remaining $K - 1$ choices push to height $h + 1$. Summing over fibers produces the exact recurrence
+
+\begin{equation}\tag{19}
+N_K(n + 1, 0) = N_K(n, 1), \qquad N_K(n + 1, 1) = K N_K(n, 0) + N_K(n, 2),
+\end{equation}
+
+\begin{equation}\tag{20}
+N_K(n + 1, h + 2) = (K - 1) N_K(n, h + 1) + N_K(n, h + 3) \quad (h \ge 0),
+\end{equation}
+
+with initial condition $N_K(0, h) = \mathbf{1}_{h = 0}$. Compare (19)--(20) with the Dyck ballot recurrence $D(n + 1, 0) = D(n, 1)$, $D(n + 1, h + 1) = D(n, h) + D(n, h + 2)$, $D(0, h) = \mathbf{1}_{h = 0}$. Five sharp consequences follow immediately by induction on $n$:
+
+\begin{enumerate}
+\item \textbf{Ballot and Catalan evaluation.} Whenever $n + h = 2m$, Pascal's identity gives $D(n, h) = \binom{n}{m} - \binom{n}{m + 1}$. At $(n, h) = (2t, 0)$, $(t + 1) D(2t, 0) = (t + 1)\binom{2t}{t} - (t + 1)\binom{2t}{t + 1} = \binom{2t}{t}$ using $(t + 1)\binom{2t}{t + 1} = t \binom{2t}{t}$, so $D(2t, 0) = C_t$.
+\item \textbf{Two-sided Catalan sandwich and $K \to \infty$ limit.} Whenever $n + h = 2m$, since $K - 1 \le K$, induction yields $D(n, h) (K - 1)^m \le N_K(n, h) \le D(n, h) K^m$. At $(n, h) = (2t, 0)$,
+\end{enumerate}
+
+\begin{equation}\tag{21}
+C_t (K - 1)^t \le |B_t(K)| \le C_t K^t \qquad (K \ge 1,\ t \ge 0),
+\end{equation}
+
+whence $C_t (1 - K^{-1})^t \le |B_t(K)| / K^t \le C_t$ and $\lim_{K \to \infty} |B_t(K)| / K^t = C_t$; meanwhile the diagonal injection $I \mapsto (I, I)$ gives $K^t \le |B_t(K)|$. Unrolling (19)--(20) to $n = 2, 4, 6$ yields $|B_1(K)| = K$, $|B_2(K)| = 2K^2 - K$, and $|B_3(K)| = 5K^3 - 6K^2 + 2K$ ($C_1 = 1$, $C_2 = 2$, $C_3 = 5$).
+\textup{(3)} \textbf{Exact central-binomial law at the critical rank $K = 2$.} When $K = 2$, $K - 1 = 1$, and induction shows $N_2(n, 0) = \binom{n}{m}$ and $N_2(n, h) = 2\binom{n}{m}$ ($h \ge 1$) whenever $n + h = 2m$. Hence $|B_t(2)| = \binom{2t}{t}$ for all $t \ge 0$. From $(t + 1)\binom{2t + 2}{t + 1} = 2(2t + 1)\binom{2t}{t}$ and $4(2t + 3)(2t + 1) = 16t^2 + 32t + 12 < 16(t + 1)^2$, induction proves $(2t + 1)\binom{2t}{t}^2 \le 16^t$, so
+
+\begin{equation}\tag{22}
+\frac{|B_t(2)|}{2^{2t}} = \frac{\binom{2t}{t}}{4^t} \le \frac{1}{\sqrt{2t + 1}} \longrightarrow 0 \qquad (t \to \infty).
+\end{equation}
+
+\textup{(4)} \textbf{Kesten harmonic-potential bound for all $K \ge 2$.} Set $s = \sqrt{K - 1} \ge 1$ and $r = s^{-1}$. Applying (19)--(20) to the weighted potential $\Psi_n = \sum_{h=0}^n N_K(n, h) r^h$ gives
+
+\begin{equation}\tag{23}
+\Psi_{n+1} = (K r) N_K(n, 0) + \sum_{m=1}^n \bigl(r^{-1} + (K - 1) r\bigr) N_K(n, m) r^m \le (2 s) \Psi_n,
+\end{equation}
+
+since $r^{-1} + (K - 1) r = s + s = 2s$ and $K r \le 2(K - 1) s^{-1} = 2s$ for all $K \ge 2$. Thus $|B_t(K)| = N_K(2t, 0) \le \Psi_{2t} \le (2s)^{2t} = (4(K - 1))^t$, and for every $K \ge 3$,
+
+\begin{equation}\tag{24}
+\frac{|B_t(K)|}{K^{2t}} \le \biggl(\frac{4(K - 1)}{K^2}\biggr)^t = \biggl(1 - \Bigl(1 - \frac{2}{K}\Bigr)^2\biggr)^t \longrightarrow 0 \qquad (t \to \infty).
+\end{equation}
+
+\section{Real Orthogonal Steinberg Pseudodesigns and the Level-\texorpdfstring{$1$}{1} Dichotomy}
+
+\subsection{Explicit Householder basis and the real orthogonal Steinberg representation}
+
+To construct the $d$-dimensional standard representation of $S_{d+1}$ (and thereby the $p$-dimensional Steinberg representation of $\mathrm{PGL}_2(\mathbb{F}_p)$) directly inside the real orthogonal group $\mathrm{O}(d) \subset \mathrm{U}(d)$ with closed-form rational-radical entries, set $s = \sqrt{d + 1} > 1$ ($d \ge 1$) and define $d$ vectors $v_0, \dots, v_{d-1} \in \mathbb{R}^{d+1}$ by
+
+\begin{equation}\tag{25}
+v_j(x) = \begin{cases} \delta_{x, j} - \dfrac{1}{s(s - 1)} & \text{if } 0 \le x < d, \\[8pt] \dfrac{1}{s} & \text{if } x = d, \end{cases} \qquad (0 \le j < d).
+\end{equation}
+
+Using $d = s^2 - 1 = (s - 1)(s + 1)$, direct algebraic simplification verifies the three fundamental identities
+
+\begin{equation}\tag{26}
+\sum_{x=0}^d v_j(x) = 0, \qquad \sum_{x=0}^d v_j(x) v_k(x) = \delta_{j, k}, \qquad \sum_{j=0}^{d-1} v_j(x) v_j(y) = \delta_{x, y} - \frac{1}{d + 1}.
+\end{equation}
+
+Hence $\{v_0, \dots, v_{d-1}\}$ is a real orthonormal basis of the zero-sum hyperplane $\mathbf{1}^{\perp} \subset \mathbb{R}^{d+1}$. For each permutation $\sigma \in S_{d+1}$, the matrix $\mathrm{std}_d(\sigma)_{j, k} = \sum_{x=0}^d v_j(\sigma(x)) v_k(x)$ lies in $\mathrm{O}(d)$ (entrywise real, $\mathrm{std}_d(1) = I_d$, $\mathrm{std}_d(\sigma)^{\mathsf{T}} = \mathrm{std}_d(\sigma^{-1})$, $\mathrm{std}_d(\sigma \tau) = \mathrm{std}_d(\sigma) \mathrm{std}_d(\tau)$) and has exact character
+
+\begin{equation}\tag{27}
+\mathrm{Tr}\bigl(\mathrm{std}_d(\sigma)\bigr) = \sum_{x=0}^d \sum_{j=0}^{d-1} v_j(\sigma(x)) v_j(x) = \sum_{x=0}^d \Bigl(\delta_{\sigma(x), x} - \frac{1}{d + 1}\Bigr) = |\mathrm{Fix}(\sigma)| - 1.
+\end{equation}
+
+Now let $p$ be a prime, identify the projective line $\mathbb{P}^1(\mathbb{F}_p) = \mathbb{F}_p \sqcup \{\infty\}$ with $\{0, \dots, p\}$, and let $g = \bigl(\begin{smallmatrix} a & b \\ c & e \end{smallmatrix}\bigr) \in \mathrm{GL}_2(\mathbb{F}_p)$ act by fractional linear transformations $z \mapsto (az + b)/(cz + e)$ (with $\infty \mapsto a/c$ for $c \ne 0$ and $\infty \mapsto \infty$ for $c = 0$). Composing with $\mathrm{std}_p$ defines the real orthogonal Steinberg representation $\rho_p : \mathrm{GL}_2(\mathbb{F}_p) \to \mathrm{O}(p) \subset \mathrm{U}(p)$, whose kernel is precisely the subgroup of nonzero scalar matrices $\mathbb{F}_p^{\times} I_2$ (so $\rho_p$ descends faithfully to $\mathrm{PGL}_2(\mathbb{F}_p)$ of order $p(p^2 - 1)$). If $g \in \mathrm{GL}_2(\mathbb{F}_p)$ is non-scalar, its fixed-point equation is either $(a - e) z = -b$ together with $\infty$ when $c = 0$ (yielding $1$ fixed point if $a = e$, $b \ne 0$, and $2$ fixed points if $a \ne e$) or the quadratic $c z^2 + (e - a) z - b = 0$ over the field $\mathbb{F}_p$ without $\infty$ when $c \ne 0$ (yielding $0$, $1$, or $2$ fixed points according as $g$ is elliptic, parabolic, or hyperbolic). In every non-scalar case $|\mathrm{Fix}(g)| \in \{0, 1, 2\}$, so by (27),
+
+\begin{equation}\tag{28}
+\mathrm{Tr}\bigl(\rho_p(g)\bigr) \in \{-1, 0, 1\} \qquad \text{and} \qquad \bigl|\mathrm{tr}_p(\rho_p(g))\bigr| \le \frac{1}{p}.
+\end{equation}
+
+Combining (28) with Theorem 2 immediately implies that for every $K \ge 1$, $t \ge 1$, and prime $p > 2K(1 + 8K)^{2t}$, the Sanov--Steinberg family $U_a = \rho_p(S_a \bmod p) \in \mathrm{O}(p)$ ($a \in [K]$) is injective, satisfies $w_t(I, J) = 1$ for $(I, J) \in B_t(K)$, and satisfies $|w_t(I, J)| \le 1/p$ for every $(I, J) \notin B_t(K)$.
+
+\subsection{Exact unit operator-norm gap for all \texorpdfstring{$t \ge 2$}{t >= 2} and level-\texorpdfstring{$1$}{1} dichotomy}
+
+Let $d \ge 2$, $K \ge 1$, $t \ge 2$, and let $U : \mathrm{Fin}\,K \to \mathrm{O}(d) \subset \mathrm{U}(d)$ be any real orthogonal ensemble. On one hand, $(M_t(U) - P_t) v = M_t(U)(I - P_t) v$ with $\|M_t(U)\|_{\mathrm{op}} \le 1$ and $\|I - P_t\|_{\mathrm{op}} \le 1$, so $\|M_t(U) - P_t\|_{\mathrm{op}} \le 1$. On the other hand, define the orthogonal Brauer vector $\xi^{\mathrm{O}}_{d,t} \in \mathcal{H}_{d,t}$ and its Schur--Weyl projection $u^{\mathrm{O}}_{d,t}$ by
+
+\begin{equation}\tag{29}
+(\xi^{\mathrm{O}}_{d,t})_{I, J} = \mathbf{1}_{I_0 = I_1}\,\mathbf{1}_{J_0 = J_1} \prod_{r=2}^{t-1} \mathbf{1}_{I_r = J_r}, \qquad u^{\mathrm{O}}_{d,t} = \frac{1}{d + 1}\bigl(W_{\mathrm{id}} + W_{(0\,1)}\bigr),
+\end{equation}
+
+where $(0\,1) \in S_t$ swaps the first two tensor slots. For every $O \in \mathrm{O}(d)$, the identities $\sum_{a=0}^{d-1} O_{i_0, a} O_{i_1, a} = (O O^{\mathsf{T}})_{i_0, i_1} = \delta_{i_0, i_1}$ and $\overline{O} = O$ give $T_t(O) \xi^{\mathrm{O}}_{d,t} = \xi^{\mathrm{O}}_{d,t}$, so $M_t(U) \xi^{\mathrm{O}}_{d,t} = \xi^{\mathrm{O}}_{d,t}$. For a general $V \in \mathrm{U}(d)$, the slots $r \ge 2$ contract by unitarity $V V^* = I_d$, reducing the Haar integral $P_t \xi^{\mathrm{O}}_{d,t}$ coordinatewise to the $t = 2$ integral $P_2 \xi^{\mathrm{O}}_{d,2}$. By Theorem 1, $P_2 \xi^{\mathrm{O}}_{d,2} = c_1 W_{\mathrm{id}} + c_2 W_{(0\,1)}$, and solving the $2 \times 2$ Gram system
+
+\begin{equation}\tag{30}
+\begin{pmatrix} d^2 & d \\ d & d^2 \end{pmatrix} \begin{pmatrix} c_1 \\ c_2 \end{pmatrix} = \begin{pmatrix} \langle W_{\mathrm{id}}, \xi^{\mathrm{O}}_{d,2} \rangle \\ \langle W_{(0\,1)}, \xi^{\mathrm{O}}_{d,2} \rangle \end{pmatrix} = \begin{pmatrix} d \\ d \end{pmatrix}
+\end{equation}
+
+gives $c_1 = c_2 = (d + 1)^{-1}$, so $P_t \xi^{\mathrm{O}}_{d,t} = u^{\mathrm{O}}_{d,t}$ (with normalized defect $\|\xi^{\mathrm{O}}_{d,2} - u^{\mathrm{O}}_{d,2}\|^2 / \|\xi^{\mathrm{O}}_{d,2}\|^2 = 1 - \frac{2}{d(d + 1)} = \frac{(d - 1)(d + 2)}{d(d + 1)} > 0$). Thus $\eta^{\mathrm{O}}_{d,t} = \xi^{\mathrm{O}}_{d,t} - u^{\mathrm{O}}_{d,t}$ satisfies $(M_t(U) - P_t) \eta^{\mathrm{O}}_{d,t} = \eta^{\mathrm{O}}_{d,t}$, and evaluating at $I = (0, \dots, 0)$, $J = (1, 1, 0, \dots, 0)$ (using $d \ge 2$) yields $(\eta^{\mathrm{O}}_{d,t})_{I, J} = 1 \ne 0$. Hence $\|M_t(U) - P_t\|_{\mathrm{op}} = 1$.
+
+At level $t = 1$, Brauer's extra pairing requires two tensor slots and vanishes, producing an exact dichotomy:
+
+\begin{itemize}
+\item On the full group $\mathrm{GL}_2(\mathbb{F}_p)$ (or $\mathrm{PGL}_2(\mathbb{F}_p)$), double transitivity of the Mobius action on $\mathbb{P}^1(\mathbb{F}_p)$ implies by Burnside's counting lemma that $|G|^{-1} \sum_{g \in G} |\mathrm{Fix}(g)| = 1$ and $|G|^{-1} \sum_{g \in G} |\mathrm{Fix}(g)|(|\mathrm{Fix}(g)| - 1) = 1$, whence $\Phi_1 = |G|^{-1} \sum_{g \in G} (|\mathrm{Fix}(g)| - 1)^2 = 1 - 1 + 1 = 1 = 1!$; by Theorem 1, $\|M_1 - P_1\|_{\mathrm{op}} = 0$, whereas $\|M_t - P_t\|_{\mathrm{op}} = 1$ for all $t \ge 2$.
+\item On the unreduced permutation representation of $\mathrm{PGL}_2(\mathbb{F}_p)$ on $\mathbb{C}^{p+1}$ (dimension $d = p + 1$, faithful size $K = |\mathrm{GL}_2(\mathbb{F}_p)| / |\mathbb{F}_p^{\times}| = (p^2 - 1)(p^2 - p)/(p - 1) = p(p^2 - 1)$), every non-identity element fixes at most $2$ points of $\mathbb{P}^1(\mathbb{F}_p)$, so $|w_1(a, b)| \le 2/(p + 1) = 2/d$ for all $a \ne b$ (note that in Theorem 1(2) this corresponds to $\eta = 2 > 1$, sitting just above the threshold $\eta < 1$ even though $K \asymp d^3 \gg d^2$). Every permutation matrix fixes the all-ones vector $\mathbf{1} \otimes \mathbf{1} \in \mathcal{H}_{d,1}$ while $P_1(\mathbf{1} \otimes \mathbf{1}) = W_{\mathrm{id}}$, so $\eta^{(1)} = \mathbf{1} \otimes \mathbf{1} - W_{\mathrm{id}} \ne 0$ satisfies $(M_1 - P_1)\eta^{(1)} = \eta^{(1)}$ and $\|M_1 - P_1\|_{\mathrm{op}} = 1$. Restricting to the first $K(d)$ Sanov generators likewise gives deterministic Regime I counterexamples at $t = 1$ with $|B_1| = K(d)$, $|w_1(a, b)| \le 2/d$ for $a \ne b$, and $\|M_1 - P_1\|_{\mathrm{op}} = 1$.
+\end{itemize}
+
+\section{Compact Symplectic Pseudodesigns, Partition-Algebra Barriers, and Dyson Diagnostics}
+
+\subsection{\texorpdfstring{\'Swierczkowski}{Swierczkowski}--Steinberg symplectic pseudodesigns}
+
+One might ask whether adjoining the condition $|\mathrm{tr}_d(U_a^{\mathsf{T}} U_a)| < 1$---which immediately rules out real orthogonal ensembles (and projectively orthogonal ensembles $e^{i\theta_a} O_a$, all of which have $|\mathrm{tr}_d(U_a^{\mathsf{T}} U_a)| = 1$)---rescues unitary $t$-design forcing. Theorem 4(1) shows that it does not: the second non-unitary class in Dyson's threefold way \cite{ref5}, the compact symplectic group
+
+\begin{equation}\tag{31}
+\mathrm{USp}(2m) = \bigl\{V \in \mathrm{U}(2m) : V J_m V^{\mathsf{T}} = J_m\bigr\}, \qquad J_m = \begin{pmatrix} 0 & I_m \\ -I_m & 0 \end{pmatrix},
+\end{equation}
+
+produces an equally strong obstruction with genuinely complex, non-orthogonal matrices. Specifically, define the rational \'Swierczkowski \cite{ref13} matrices in $\mathrm{SU}(2) = \mathrm{USp}(2)$ by
+
+\begin{equation}\tag{32}
+Q_{\mathrm{A}} = \frac{1}{5} \begin{pmatrix} 3 + 4i & 0 \\ 0 & 3 - 4i \end{pmatrix}, \qquad Q_{\mathrm{B}} = \frac{1}{5} \begin{pmatrix} 3 & 4 \\ -4 & 3 \end{pmatrix},
+\end{equation}
+
+set $Q_0 = Q_{\mathrm{A}}$ and $Q_{a+1} = Q_{\mathrm{B}}^{a+1} Q_{\mathrm{A}} Q_{\mathrm{B}}^{a+1} \in \mathrm{SU}(2)$ for $a \ge 0$, and form the Kronecker tensor products $V_a = Q_a \otimes \rho_p(S_a \bmod p) \in \mathrm{M}_{2p}(\mathbb{C})$ for $a \in [K]$ and any prime $p > 2K(1 + 8K)^{2t}$. Since $J_p = J_1 \otimes I_p$, $Q_a J_1 Q_a^{\mathsf{T}} = (\det Q_a) J_1 = J_1$, and $\rho_p(S_a \bmod p) \in \mathrm{O}(p)$, each $V_a$ lies in $\mathrm{USp}(2p) \subset \mathrm{U}(2p)$. Multiplicativity of the Kronecker trace gives
+
+\begin{equation}\tag{33}
+w_t^{(V)}(I, J) = \mathrm{tr}_2\bigl(Q_{i_0}^* Q_{j_0} \dots Q_{i_{t-1}}^* Q_{j_{t-1}}\bigr) \cdot w_t^{(U)}(I, J),
+\end{equation}
+
+which equals $1 \cdot 1 = 1$ on $B_t(K)$ (because both factors reduce along free cancellations to $1$) and has modulus at most $1 \cdot (1/p) = 2/(2p) = 2/d$ for every $(I, J) \notin B_t(K)$ (since $|\mathrm{tr}_2(Q)| \le 1$ for every $Q \in \mathrm{U}(2)$). Injectivity holds because $V_a = V_b$ for $a \ne b$ forces $Q^* \otimes (U_a^* U_b) = I_{2p}$, making $U_a^* U_b$ scalar and hence $|\mathrm{tr}_p(U_a^* U_b)| = 1 > 1/p$, contradicting (28). Moreover,
+
+\begin{equation}\tag{34}
+\mathrm{tr}_{2p}(V_0^{\mathsf{T}} V_0) = \mathrm{tr}_2(Q_{\mathrm{A}}^2) \cdot \mathrm{tr}_p(I_p) = \frac{1}{2}\biggl(\frac{-7 + 24i}{25} + \frac{-7 - 24i}{25}\biggr) = -\frac{7}{25},
+\end{equation}
+
+so $|\mathrm{tr}_{2p}(V_0^{\mathsf{T}} V_0)|^2 = 49/625 < 1$, whereas $\mathrm{tr}_d(O^{\mathsf{T}} O) = +1$ and $\mathrm{tr}_d((i O)^{\mathsf{T}}(i O)) = -1$ for all $O \in \mathrm{O}(d)$.
+
+For every $m \ge 2$ (so $d = 2m \ge 4$), $K \ge 1$, $t \ge 2$, and $V : \mathrm{Fin}\,K \to \mathrm{USp}(2m)$, the skew-symmetric symplectic Brauer vector
+
+\begin{equation}\tag{35}
+(\xi^{\mathrm{Sp}}_{m,t})_{I, J} = (J_m)_{I_0, I_1}\,(J_m)_{J_0, J_1} \prod_{r=2}^{t-1} \mathbf{1}_{I_r = J_r}
+\end{equation}
+
+is fixed pointwise by $M_t(V)$ via $V_a J_m V_a^{\mathsf{T}} = J_m$, while $\langle W_{\mathrm{id}}, \xi^{\mathrm{Sp}}_{m,2} \rangle = \sum_{u,v} (J_m)_{u,v}^2 = d$ and $\langle W_{(0\,1)}, \xi^{\mathrm{Sp}}_{m,2} \rangle = \sum_{u,v} (J_m)_{u,v}(J_m)_{v,u} = -d$ (since $J_m^{\mathsf{T}} = -J_m$), yielding the exact Schur--Weyl projection
+
+\begin{equation}\tag{36}
+P_t \xi^{\mathrm{Sp}}_{m,t} = u^{\mathrm{Sp}}_{m,t} = \frac{1}{d - 1}\bigl(W_{\mathrm{id}} - W_{(0\,1)}\bigr),
+\end{equation}
+
+with normalized defect $1 - \frac{2}{d(d - 1)} = \frac{(d + 1)(d - 2)}{d(d - 1)} > 0$ for all $d = 2m \ge 4$ (at $m = 1$, $\mathrm{USp}(2) = \mathrm{SU}(2)$ has defect $0$ since $\det$ identifies $\xi^{\mathrm{Sp}}_{1,2}$ with $W_{\mathrm{id}} - W_{(0\,1)}$). Evaluating $\eta^{\mathrm{Sp}}_{m,t} = \xi^{\mathrm{Sp}}_{m,t} - u^{\mathrm{Sp}}_{m,t}$ at $I = (0, m, 0, \dots, 0)$, $J = (1, 1 + m, 0, \dots, 0)$ (using $m \ge 2$) gives $(\eta^{\mathrm{Sp}}_{m,t})_{I, J} = 1 \ne 0$, proving $\|M_t(V) - P_t\|_{\mathrm{op}} = 1$.
+
+\subsection{Brauer and partition-algebra second frame-potential hierarchy}
+
+If $M_2(U)$ fixes an orthonormal set $\{f_0, \dots, f_{r-1}\} \subset \mathcal{H}_{d,2}$, Cauchy--Schwarz gives $1 = \langle f_s, M_2(U)^* f_s \rangle \le \|M_2(U)^* f_s\|$, so Parseval's identity and Bessel's inequality yield
+
+\begin{equation}\tag{37}
+r \le \sum_{s=0}^{r-1} \|M_2(U)^* f_s\|^2 = \sum_{q \in [d]^2 \times [d]^2} \sum_{s=0}^{r-1} \bigl|\langle f_s, M_2(U) e_q \rangle\bigr|^2 \le \|M_2(U)\|_{\mathrm{HS}}^2 = \Phi_2(U).
+\end{equation}
+
+Orthogonalizing the three fixed Brauer vectors $(W_{\mathrm{id}},\, d W_{(0\,1)} - W_{\mathrm{id}},\, (d + 1)\xi^{\mathrm{O}}_{d,2} - W_{\mathrm{id}} - W_{(0\,1)})$ (of positive squared norms $d^2$, $d^2(d^2 - 1)$, and $d(d + 1)(d - 1)(d + 2)$ for $d \ge 2$) gives $\Phi_2(U) \ge 3$ for every nonempty $U \subset \mathrm{O}(d)$, and orthogonalizing $(W_{\mathrm{id}},\, d W_{(0\,1)} - W_{\mathrm{id}},\, (d - 1)\xi^{\mathrm{Sp}}_{m,2} - W_{\mathrm{id}} + W_{(0\,1)})$ (of positive squared norms $d^2$, $d^2(d^2 - 1)$, and $d(d - 1)(d + 1)(d - 2)$ for $d = 2m \ge 4$) gives $\Phi_2(V) \ge 3$ for every nonempty $V \subset \mathrm{USp}(2m)$ (matching the Haar values $\mathrm{Tr}(P_2^{\mathrm{O}(d)}) = \mathrm{Tr}(P_2^{\mathrm{USp}(2m)}) = 3$).
+
+For every ensemble contained in $\mathrm{std}_d(S_{d+1}) \subset \mathrm{O}(d)$ with $d \ge 3$---including every Sanov--Steinberg ensemble for every odd prime $p \ge 3$---there is a fourth invariant coming from the four-block singleton element of the partition algebra $P_2(d + 1)$ \cite{ref7}:
+
+\begin{equation}\tag{38}
+(\Delta_4)_{I, J} = \sum_{x=0}^d v_{I_0}(x)\, v_{I_1}(x)\, v_{J_0}(x)\, v_{J_1}(x).
+\end{equation}
+
+Using the resolution identity in (26), $\mathrm{std}_d(\sigma)$ acts on the basis by $v_k(x) \mapsto v_k(\sigma(x))$ and fixes $\Delta_4$, while
+
+\begin{equation}\tag{39}
+\begin{gathered}
+\langle W_{\mathrm{id}}, \Delta_4 \rangle = \langle W_{(0\,1)}, \Delta_4 \rangle = \langle \xi^{\mathrm{O}}_{d,2}, \Delta_4 \rangle = \frac{d^2}{d + 1}, \\
+\|\Delta_4\|^2 = (d + 1)\biggl(\frac{d^4 + d}{(d + 1)^4}\biggr) = \frac{d(d^2 - d + 1)}{(d + 1)^2}.
+\end{gathered}
+\end{equation}
+
+Subtracting the exact $\mathrm{O}(d)$-Brauer projection $g_3 = \Delta_4 - \frac{d}{(d + 1)(d + 2)}(W_{\mathrm{id}} + W_{(0\,1)} + \xi^{\mathrm{O}}_{d,2})$ yields a fourth fixed vector orthogonal to $\mathrm{span}\{W_{\mathrm{id}}, W_{(0\,1)}, \xi^{\mathrm{O}}_{d,2}\}$ with exact squared norm
+
+\begin{equation}\tag{40}
+\|g_3\|^2 = \frac{d(d^2 - d + 1)}{(d + 1)^2} - \frac{3 d^3}{(d + 1)^2(d + 2)} = \frac{d(d - 1)(d - 2)}{(d + 1)(d + 2)} > 0 \qquad (d \ge 3),
+\end{equation}
+
+proving both that Sanov--Steinberg ensembles fail even to be orthogonal $2$-designs in $\mathrm{O}(p)$ ($p \ge 3$) and that $\Phi_2(U) \ge 4$ by (37). On the full symmetric group $S_{d+1}$ ($d \ge 3$, so $n = d + 1 \ge 4$), every falling-factorial fixed-point moment satisfies $\frac{1}{n!} \sum_{\sigma \in S_n} \prod_{j=0}^{r-1} (|\mathrm{Fix}(\sigma)| - j) = 1$ for $1 \le r \le 4$ by $r$-tuple counting; inserting the polynomial identity $(k - 1)^4 = k_{(4)} + 2 k_{(3)} + k_{(2)} - k_{(1)} + 1$ yields $\Phi_2(\mathrm{std}_d(S_{d+1})) = 1 + 2 + 1 - 1 + 1 = 4$. By contrast, on the full finite group $G = \mathrm{PGL}_2(\mathbb{F}_p)$ of order $p(p^2 - 1)$ (for \emph{every} prime $p \ge 2$), every non-identity element has $\mathrm{Tr}(\rho_p(g)) \in \{-1, 0, 1\}$ by (28) and therefore satisfies $\mathrm{Tr}(\rho_p(g))^4 = \mathrm{Tr}(\rho_p(g))^2$, whereas the identity has $\mathrm{Tr}(\rho_p(1)) = p$; combining with $\Phi_1(\rho_p(G)) = 1$ yields the identity
+
+\begin{equation}\tag{41}
+\Phi_2\bigl(\rho_p(\mathrm{PGL}_2(\mathbb{F}_p))\bigr) - 1 = \frac{p^4 - p^2}{p(p^2 - 1)} = p \implies \Phi_2\bigl(\rho_p(\mathrm{PGL}_2(\mathbb{F}_p))\bigr) = p + 1,
+\end{equation}
+
+recovering $3$ at $p = 2$ ($\mathrm{PGL}_2(\mathbb{F}_2) \cong S_3$), $4$ at $p = 3$ ($\mathrm{PGL}_2(\mathbb{F}_3) \cong S_4$, saturating the $S_{d+1}$ bound), and strictly exceeding $4$ for every prime $p \ge 5$.
+
+\section{Asymptotic Assembly in Both Regimes and Formal Verification}
+
+\subsection{Deduction of Theorem 5 and the canonical disproof}
+
+\textbf{Regime I.} Given any integer $t \ge 1$ and any $\alpha > 0$, put $\beta = \min(\alpha, (2t + 1)^{-1}) > 0$ and $K(d) = \max(2, \lfloor d^{\beta} / 9 \rfloor)$. Clearly $K(d) \to \infty$, and once $d^{\beta} \ge 18$ (with $d \ge 2$), $2 \le K(d) \le d^{\beta}/9 \le d^{\alpha}$ and $1 + 8 K(d) \le 9 K(d) \le d^{\beta}$, so
+
+\begin{equation}\tag{42}
+2 K(d) \bigl(1 + 8 K(d)\bigr)^{2t} \le \frac{2}{9} d^{\beta(2t + 1)} \le \frac{2}{9} d < d.
+\end{equation}
+
+\begin{itemize}
+\item When $t \ge 2$, choose any prime $p \ge \max(D_0, N_1, 3)$ (where $N_1$ is the threshold for (42)). Then $2 K(p) (1 + 8 K(p))^{2t} < p$, so Theorem 3(1) yields the injective ensemble $U = \mathrm{sanovSteinbergEnsemble}(p, K(p))$ in $\mathrm{U}(p)$ with $|B_t(K(p))| \le C_t K(p)^t \le C K(p)^t$ ($C = \max(C_t, 1)$), $|w_t(I, J)| \le 1/p \le C/\sqrt{p}$ outside $B_t(K(p))$, and $\|M_t(U) - P_t\|_{\mathrm{op}} = 1$.
+\item When $t = 1$, choose any prime $p \ge \max(D_0, N_1, 5)$ and put $d = p + 1$. Since $2 K(d)(1 + 8 K(d))^2 < p + 1$ and the left-hand side is even while the prime $p \ge 5$ is odd, strict inequality $2 K(d)(1 + 8 K(d))^2 < p$ holds automatically. Restricting the unreduced $\mathbb{P}^1(\mathbb{F}_p)$ Mobius permutation representation to $S_0, \dots, S_{K(d)-1}$ gives an injective family $U : \mathrm{Fin}\,K(d) \to \mathrm{U}(d)$ satisfying (5) at $t = 1$ with $C = 2$ (taking $B_1$ to be the diagonal of size $K(d)$ and using $|w_1(a, b)| \le 2/d \le 2/\sqrt{d}$ for $a \ne b$) and $\|M_1(U) - P_1\|_{\mathrm{op}} = 1$.
+\end{itemize}
+
+\textbf{Regime II.} Given any fixed integer $K \ge 2$ and any $0 < c < c_{\max}(K) = (2 \log(1 + 8K))^{-1}$, put $L = \log(1 + 8K) > 0$, $\delta = 1 - 2cL > 0$, and $C(t) = \max(|B_t(K)| / K^t, 1) > 0$. By Theorem 2(3), $0 \le C(t) / K^t \le |B_t(K)| / K^{2t} + K^{-t} \to 0$ as $t \to \infty$. For all sufficiently large $n \in \mathbb{N}$, $t(n) = \lfloor c \log n \rfloor \ge 2$, $t(2n) = \lfloor c \log(2n) \rfloor \ge 2$, and $n^{\delta} > 2 K \cdot 2^{2cL}$, which implies
+
+\begin{equation}\tag{43}
+2K(1 + 8K)^{2 t(2n)} \le 2K \exp\bigl(2 c L \log(2n)\bigr) = \bigl(2K \cdot 2^{2cL}\bigr) n^{2cL} < n^{\delta + 2cL} = n,
+\end{equation}
+
+and a fortiori $2K(1 + 8K)^{2 t(n)} < n$. Selecting any prime $p \ge \max(D_0, N_1, 3)$ therefore produces simultaneously the real orthogonal Sanov--Steinberg witness in $\mathrm{O}(p) \subset \mathrm{U}(p)$ ($d = p$) and the compact symplectic \'Swierczkowski--Steinberg witness in $\mathrm{USp}(2p) \subset \mathrm{U}(2p)$ ($d = 2p$), both injective with $|B_{t(d)}(K)| \le C(t(d)) K^{t(d)}$, $|w_{t(d)}| \le 1/p \le C(t(d)) / \sqrt{d}$ outside $B_{t(d)}(K)$, and $\|M_{t(d)} - P_{t(d)}\|_{\mathrm{op}} = 1$. Evaluating either branch of the canonical two-regime question at $\varepsilon = 1/2$ (choosing $c = \min(c_0, c_{\max}(K)/2)$ in Regime II and testing \leandecl{Is\allowbreak{}Approx\allowbreak{}Unitary\allowbreak{}Design}) yields $1 \le 1/2$, contradicting approximate unitary design convergence in both regimes.
+
+\subsection{Remarks on Lean 4 verification and audit}
+
+The full proof is formalized from scratch in Lean~4 (\texttt{v4.35.0-rc2}) within the 7,264-line file \leandecl{Mathoverflow506322.\allowbreak{}lean} (namespace \leandecl{Mathoverflow506322}) using only the six Mathlib modules
+\begin{itemize}
+\item \leandecl{Mathlib.Algebra.Field.ZMod},
+\item \leandecl{Mathlib.Analysis.CStarAlgebra.Matrix},
+\item \leandecl{Mathlib.MeasureTheory.Group.Integral},
+\item \leandecl{Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap},
+\item \leandecl{Mathlib.MeasureTheory.Measure.Haar.Basic},
+\item \leandecl{Mathlib.Topology.Algebra.Star.Unitary}.
+\end{itemize}
+All 43 definitions in the public interface are purely term-mode without tactic blocks; \leandecl{haar\allowbreak{}Moment\allowbreak{}Op} is the genuine Bochner integral against \texttt{Measure\allowbreak{}Theory.\allowbreak{}Measure.\allowbreak{}haar\allowbreak{}Measure} on the compact topological group \texttt{Matrix.\allowbreak{}unitary\allowbreak{}Group (Fin d) C}; \leandecl{Is\allowbreak{}Approx\allowbreak{}Unitary\allowbreak{}Design} is the genuine continuous-linear-map operator-norm inequality \texttt{||moment\allowbreak{}Op t U - haar\allowbreak{}Moment\allowbreak{}Op d t|| <= eps}; and all nine exported theorems listed in Table 2 depend exclusively on the three standard foundational axioms \texttt{propext}, \texttt{Classical.\allowbreak{}choice}, and \texttt{Quot.\allowbreak{}sound}.
+
+\begin{table}[htbp]
+\centering
+\caption{Exported theorem index in \leandecl{Mathoverflow506322.\allowbreak{}lean} (all line anchors strictly ascending).}
+\label{tab:2}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.86in}l>{\raggedright\arraybackslash}p{1.88in}@{}}
+\toprule
+Exported declaration & Source anchor & Manuscript role \\
+\midrule
+\leandecl{haar\allowbreak{}Moment\allowbreak{}Op\_\allowbreak{}is\allowbreak{}Orthogonal\allowbreak{}Projection} & \leandecl{Mathoverflow506322.\allowbreak{}lean\#\allowbreak{}L231} & Theorem 1 (Haar projection and absorption) \\
+\leandecl{schur\_\allowbreak{}weyl\_\allowbreak{}haar\_\allowbreak{}fixed\_\allowbreak{}space} & \leandecl{Mathoverflow506322.\allowbreak{}lean\#\allowbreak{}L990} & Theorem 1 (Schur--Weyl fixed-point subspace and Gram independence) \\
+\leandecl{frame\_\allowbreak{}potential\_\allowbreak{}and\_\allowbreak{}sharp\_\allowbreak{}pairwise\_\allowbreak{}threshold} & \leandecl{Mathoverflow506322.\allowbreak{}lean\#\allowbreak{}L1120} & Theorem 1 (frame-potential identity, sharp threshold, lower bounds) \\
+\leandecl{sanov\_\allowbreak{}free\_\allowbreak{}group\_\allowbreak{}and\_\allowbreak{}catalan\_\allowbreak{}locus} & \leandecl{Mathoverflow506322.\allowbreak{}lean\#\allowbreak{}L2620} & Theorem 2 (weighted Sanov freeness, exact Catalan and Kesten bounds) \\
+\leandecl{real\allowbreak{}Orthogonal\_\allowbreak{}moment\allowbreak{}Op\_\allowbreak{}gap\_\allowbreak{}eq\_\allowbreak{}one} & \leandecl{Mathoverflow506322.\allowbreak{}lean\#\allowbreak{}L3390} & Theorem 3 (orthogonal Brauer unit-gap obstruction for t >= 2) \\
+\leandecl{orthogonal\_\allowbreak{}brauer\_\allowbreak{}pseudodesign} & \leandecl{Mathoverflow506322.\allowbreak{}lean\#\allowbreak{}L4115} & Theorem 3 (orthogonal Sanov--Steinberg and level-1 pseudodesigns) \\
+\leandecl{compact\allowbreak{}Symplectic\_\allowbreak{}moment\allowbreak{}Op\_\allowbreak{}gap\_\allowbreak{}eq\_\allowbreak{}one} & \leandecl{Mathoverflow506322.\allowbreak{}lean\#\allowbreak{}L4935} & Theorem 4 (symplectic Brauer unit-gap obstruction for t >= 2) \\
+\leandecl{symplectic\_\allowbreak{}pseudodesign\_\allowbreak{}and\_\allowbreak{}frame\_\allowbreak{}potentials} & \leandecl{Mathoverflow506322.\allowbreak{}lean\#\allowbreak{}L6029} & Theorem 4 (symplectic pseudodesigns, frame potentials, Dyson trace) \\
+\leandecl{mathoverflow\_\allowbreak{}506322} & \leandecl{Mathoverflow506322.\allowbreak{}lean\#\allowbreak{}L6760} & Theorem 5 (complete two-regime asymptotic disproof of \cite{ref9}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{ref1}
+R. Brauer,
+On algebras which are connected with the semisimple continuous groups,
+\emph{Ann. of Math.} (2) \textbf{38} (1937), no.~4, 857--872.
+\url{https://doi.org/10.2307/1968843}
+
+\bibitem{ref2}
+B. Collins and P. \'Sniady,
+Integration with respect to the Haar measure on unitary, orthogonal and symplectic group,
+\emph{Comm. Math. Phys.} \textbf{264} (2006), no.~3, 773--795.
+\url{https://doi.org/10.1007/s00220-006-1554-3}
+
+\bibitem{ref3}
+C. Dankert, R. Cleve, J. Emerson, and E. Livine,
+Exact and approximate unitary 2-designs and their application to fidelity estimation,
+\emph{Phys. Rev. A} \textbf{80} (2009), no.~1, 012304.
+\url{https://doi.org/10.1103/PhysRevA.80.012304}
+
+\bibitem{ref4}
+P. Diaconis and M. Shahshahani,
+On the eigenvalues of random matrices,
+\emph{J. Appl. Probab.} \textbf{31A} (1994), 49--62.
+\url{https://doi.org/10.2307/3214948}
+
+\bibitem{ref5}
+F.~J. Dyson,
+The threefold way. Algebraic structure of symmetry groups and ensembles in quantum mechanics,
+\emph{J. Math. Phys.} \textbf{3} (1962), no.~6, 1199--1215.
+\url{https://doi.org/10.1063/1.1703863}
+
+\bibitem{ref6}
+D. Gross, K. Audenaert, and J. Eisert,
+Evenly distributed unitaries: on the structure of unitary designs,
+\emph{J. Math. Phys.} \textbf{48} (2007), no.~5, 052104.
+\url{https://doi.org/10.1063/1.2716992}
+
+\bibitem{ref7}
+P. Martin,
+Temperley--Lieb algebras for non-planar statistical mechanics---the partition algebra construction,
+\emph{J. Knot Theory Ramifications} \textbf{3} (1994), no.~1, 51--82.
+\url{https://doi.org/10.1142/S0218216594000071}
+
+\bibitem{ref8}
+E.~S. Meckes,
+\emph{The Random Matrix Theory of the Classical Compact Groups},
+Cambridge Tracts in Mathematics, vol.~218, Cambridge Univ. Press, Cambridge, 2019.
+\url{https://doi.org/10.1017/9781108303453}
+
+\bibitem{ref9}
+Ernie Meyers,
+Does off-diagonal trace randomness force a $t$-design?,
+MathOverflow question 506322 (December 25, 2025).
+\url{https://mathoverflow.net/questions/506322}
+
+\bibitem{ref10}
+D.~A. Roberts and B. Yoshida,
+Chaos and complexity by design,
+\emph{J. High Energy Phys.} \textbf{2017} (2017), no.~4, 121.
+\url{https://doi.org/10.1007/JHEP04(2017)121}
+
+\bibitem{ref11}
+A. Roy and A.~J. Scott,
+Unitary designs and codes,
+\emph{Des. Codes Cryptogr.} \textbf{53} (2009), no.~1, 13--31.
+\url{https://doi.org/10.1007/s10623-009-9290-2}
+
+\bibitem{ref12}
+I.~N. Sanov,
+A property of a representation of a free group,
+\emph{Dokl. Akad. Nauk SSSR (N.S.)} \textbf{57} (1947), 657--659.
+
+\bibitem{ref13}
+S. \'Swierczkowski,
+On a free group of rotations of the Euclidean space,
+\emph{Indag. Math. (Proc.)} \textbf{61} (1958), 376--378.
+\url{https://doi.org/10.1016/s1385-7258(58)50051-1}
+
+\bibitem{ref14}
+L.~R. Welch,
+Lower bounds on the maximum cross correlation of signals,
+\emph{IEEE Trans. Inform. Theory} \textbf{20} (1974), no.~3, 397--399.
+\url{https://doi.org/10.1109/TIT.1974.1055219}
+
+\end{thebibliography}
+
+\end{document}

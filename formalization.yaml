@@ -1,0 +1,149 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Off-Diagonal Word-Trace Randomness Does Not Force a Unitary Design: Brauer Pseudodesigns, Catalan Free-Group Loci, and Frame-Potential Barriers"
+  description: >-
+    Complete, self-contained Lean 4 negative resolution of MathOverflow Question
+    506322 ("Does off-diagonal trace randomness force a $t$-design?", posed by
+    Ernie Meyers on December 25, 2025), accompanied by an AMS LaTeX paper in
+    paper/mathoverflow_506322.tex. We prove unconditionally that stratified
+    Haar-like O(d^(-1/2)) decay of all level-t alternating word traces outside a
+    pairing-sized O(K^t) locus on a K-element subset of U(d) fails to force
+    operator-norm convergence ||M_t - P_t||_op -> 0 in both the fixed-t
+    moderately growing regime (every t >= 1 and alpha > 0, with K(d) -> infinity
+    and K(d) <= d^alpha) and the fixed-K logarithmic regime (every K >= 2 and
+    0 < c < (2 log(1 + 8K))^(-1), with t(d) = floor(c log d) and C(t) / K^t -> 0),
+    constructing explicit deterministic real-orthogonal Sanov-Steinberg ensembles
+    in O(p) and genuinely complex compact-symplectic Swierczkowski-Steinberg
+    ensembles in USp(2p) achieving the maximal operator-norm defect
+    ||M_t - P_t||_op = 1 together with elementary unitary Schur-Weyl fixed-space
+    duality, frame-potential thresholds and cardinality barriers, weighted Sanov
+    free-group Catalan and Kesten asymptotics, and Brauer/partition-algebra
+    second-frame-potential separations.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.OA", "math.RT", "quant-ph", "math.GR"]
+  msc2020: ["22E46", "46L54", "81P45", "15B52", "20G40"]
+
+sources:
+  - title: "Off-Diagonal Word-Trace Randomness Does Not Force a Unitary Design: Brauer Pseudodesigns, Catalan Free-Group Loci, and Frame-Potential Barriers"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_506322.tex"
+    relationship: "other"
+    note: "Original two-regime disproof of MathOverflow Question 506322 (Ernie Meyers, December 25, 2025), establishing elementary unitary Schur-Weyl fixed-space duality and sharp frame-potential cardinality thresholds, weighted Sanov SL_2(Z) free-group entry bounds with exact Catalan and Kesten asymptotics of the balanced alternating word locus, and explicit deterministic real-orthogonal Sanov-Steinberg (O(p)) and compact-symplectic Swierczkowski-Steinberg (USp(2p)) Brauer pseudodesigns with maximal operator-norm defect ||M_t - P_t||_op = 1; formalized in Mathoverflow506322.lean with AMS paper paper/mathoverflow_506322.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Does off-diagonal trace randomness force a $t$-design?"
+    authors:
+      - "Ernie Meyers"
+    type: "website"
+    location: "https://mathoverflow.net/questions/506322"
+    relationship: "background"
+    note: "Source MathOverflow Question 506322 (asked by Ernie Meyers on December 25, 2025), asking whether the level-t stratified Haar-like alternating word-trace bound |w_t(I, J)| <= C_t d^(-1/2) off an exceptional set B_t of size at most C_t K^t forces ||M_t - P_t||_op = o(1) as d -> infinity in either the fixed-t growing-K regime or the fixed-K logarithmic regime t ~ c log d, or whether representation-theoretic pseudodesigns exist."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete, self-contained formalization in Mathoverflow506322.lean (7,264
+    lines, 6 public Mathlib imports, 43 public definitions, 9 exported theorems,
+    and 104 private helper declarations) resolving both asymptotic regimes of
+    MathOverflow Question 506322 in the negative and proving all results of
+    Theorems 1 through 5 in paper/mathoverflow_506322.tex without sorry, decide,
+    native_decide, or custom axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 120 minutes end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow Question 506322 (Ernie Meyers, December 25, 2025); formalized directly over Mathlib C*-algebra matrix operator norms, normalized Haar probability integration on Matrix.unitaryGroup (Fin d) C, and ZMod finite fields without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents developed the real-orthogonal Sanov-Steinberg and compact-symplectic Swierczkowski-Steinberg Brauer pseudodesign constructions, elementary Schur-Weyl fixed-space proof, and Catalan/Kesten free-group locus bounds, wrote Mathoverflow506322.lean, and prepared paper/mathoverflow_506322.tex."
+
+fidelity:
+  divergences: >-
+    None. The mixed tensor space (C^d)^(tensor t) tensor (C^d)^(tensor t) is
+    formalized as EuclideanSpace C ((Fin t -> Fin d) x (Fin t -> Fin d)) with its
+    exact l^2 operator norm, P_t is the Bochner integral of U^(tensor t) tensor
+    conj(U)^(tensor t) with respect to the normalized Haar probability measure
+    MeasureTheory.Measure.haarMeasure top on the compact group
+    Matrix.unitaryGroup (Fin d) C, M_t is the empirical average over K distinct
+    unitaries, w_t(I, J) is the normalized trace (1 / d) Tr(U_{i_1}^* U_{j_1}
+    ... U_{i_t}^* U_{j_t}), and mathoverflow_506322 constructs injective unitary
+    families satisfying the exact C / sqrt(d) bound off |B_t| <= C K^t (with
+    stronger O(1 / d) decay and C(t) / K^t -> 0 in the logarithmic regime) while
+    ||M_t - P_t||_op = 1 across both regimes.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and official comparator across all 9 exported theorems (zero sorry, zero decide or native_decide, zero set_option or heartbeat overrides, standard axioms propext, Classical.choice, Quot.sound only), with independent checks against the live MathOverflow 506322 entry and all frame-potential values, free-group locus formulas, bibliography entries, and companion AMS paper."
+
+alignment:
+  namespace: "Mathoverflow506322"
+  statements:
+    - source: "Theorem 1 (paper/mathoverflow_506322.tex)"
+      lean: "Mathoverflow506322.haarMomentOp_isOrthogonalProjection"
+      module: "Mathoverflow506322"
+      status: "proved"
+      note: "Haar t-th tensor moment operator P_t is a self-adjoint idempotent invariant under left and right unitary tensor action, characterizes U(d)-fixed vectors, absorbs empirical moment operators M_t, and satisfies ||M_t - P_t||_op = 1 whenever M_t has a nonzero fixed vector in ker(P_t) (line 231)."
+    - source: "Theorem 1 (paper/mathoverflow_506322.tex)"
+      lean: "Mathoverflow506322.schur_weyl_haar_fixed_space"
+      module: "Mathoverflow506322"
+      status: "proved"
+      note: "Unitary Schur-Weyl fixed-space theorem for t <= d: range(P_t) is spanned by the linearly independent walled permutation vectors of S_t, with finrank t! and squared Hilbert-Schmidt norm t! (line 990)."
+    - source: "Theorem 1 (paper/mathoverflow_506322.tex)"
+      lean: "Mathoverflow506322.frame_potential_and_sharp_pairwise_threshold"
+      module: "Mathoverflow506322"
+      status: "proved"
+      note: "Frame-potential defect identity ||M_t - P_t||_HS^2 = Phi_t(U) - t!, exact design characterization Phi_t(U) = t!, pairwise O(1 / d) sufficient design bound when K >> d^(2t), universal operator-norm lower bounds, and exact-design threshold K >= d^(2t) / t! (line 1120)."
+    - source: "Theorem 2 (paper/mathoverflow_506322.tex)"
+      lean: "Mathoverflow506322.sanov_free_group_and_catalan_locus"
+      module: "Mathoverflow506322"
+      status: "proved"
+      note: "Sanov SL_2(Z) free-group generators, weighted entry bound 2 K (1 + 8 K)^(2t) and fidelity modulo p > 2 K (1 + 8 K)^(2t), exact Catalan bounds and closed forms at t = 1, 2, 3 for the balanced alternating word locus B_t(K), Catalan K -> infinity limit, and Kesten decay |B_t(K)| / K^(2t) -> 0 for all K >= 2 (line 2620)."
+    - source: "Theorem 3 (paper/mathoverflow_506322.tex)"
+      lean: "Mathoverflow506322.realOrthogonal_momentOp_gap_eq_one"
+      module: "Mathoverflow506322"
+      status: "proved"
+      note: "Every nonempty real-orthogonal ensemble U_a in O(d) subset U(d) satisfies ||M_t(U) - P_t||_op = 1 for all d >= 2 and t >= 2 via the isotropic maximally entangled Brauer fixed vector in ker(P_t) (line 3390)."
+    - source: "Theorem 3 (paper/mathoverflow_506322.tex)"
+      lean: "Mathoverflow506322.orthogonal_brauer_pseudodesign"
+      module: "Mathoverflow506322"
+      status: "proved"
+      note: "Explicit real-orthogonal Sanov-Steinberg pseudodesigns in O(p) via a Householder basis with off-locus word traces bounded by 1 / p, injective size K, Catalan-controlled exceptional locus, maximal defect ||M_t - P_t||_op = 1 for t >= 2, and exact level-1 dichotomy across Steinberg and unreduced P^1(F_p) actions (line 4115)."
+    - source: "Theorem 4 (paper/mathoverflow_506322.tex)"
+      lean: "Mathoverflow506322.compactSymplectic_momentOp_gap_eq_one"
+      module: "Mathoverflow506322"
+      status: "proved"
+      note: "Every nonempty compact-symplectic ensemble V_a in USp(2m) subset U(2m) satisfies ||M_t(V) - P_t||_op = 1 for all m >= 1 and t >= 2 via the skew-symmetric symplectic Brauer singlet vector in ker(P_t) (line 4935)."
+    - source: "Theorem 4 (paper/mathoverflow_506322.tex)"
+      lean: "Mathoverflow506322.symplectic_pseudodesign_and_frame_potentials"
+      module: "Mathoverflow506322"
+      status: "proved"
+      note: "Explicit complex compact-symplectic Swierczkowski-Steinberg pseudodesigns in USp(2p) with off-locus word traces bounded by 2 / (2p), maximal defect ||M_t - P_t||_op = 1 for t >= 2, Dyson transpose-trace separation (49 / 625), and exact second-frame-potential hierarchy across O(d), USp(2m), std_d(S_{d+1}), and Steinberg PGL_2(F_p) (line 6029)."
+    - source: "Theorem 5 (paper/mathoverflow_506322.tex)"
+      lean: "Mathoverflow506322.mathoverflow_506322"
+      module: "Mathoverflow506322"
+      status: "proved"
+      note: "Complete two-regime negative resolution of MathOverflow Question 506322: explicit stratified Haar-like injective unitary pseudodesigns with ||M_t - P_t||_op = 1 for every fixed t >= 1 and alpha > 0 (K(d) -> infinity, K(d) <= d^alpha) and for every fixed K >= 2 and 0 < c < (2 log(1 + 8K))^(-1) in both O(p) and USp(2p) with t(d) = floor(c log d) and C(t) / K^t -> 0 (line 6760)."
